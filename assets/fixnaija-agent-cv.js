@@ -153,7 +153,7 @@
       '<div class="ids"><span>Agent ID <b>' + agentId(r) + '</b></span><span>Signed up <b>' + day(r.created_at) + '</b></span><span class="st ' + esc(st) + '">' + esc(STATUS[st] || st) + '</span></div>' +
       kv([['Phone', r.phone], ['WhatsApp', r.whatsapp || r.phone], ['Email', r.email]]) + '</div></div>' +
       '<h2>Assignment</h2>' + kv([['State', tc(r.state)], ['LGA', tc(r.lga)], ['Ward / RA', tc(r.ward)], ['Polling unit', tc(r.polling_unit)], ['Polling unit code', r.delimitation]]) +
-      '<h2>Profile</h2><div class="two">' + kv([['Votes at this unit', r.registered_here], ['Agent before', r.experience]]) +
+      '<h2>Profile</h2><div class="two">' + kv([['Group', r.group_name], ['Votes at this unit', r.registered_here], ['Agent before', r.experience]]) +
       kv([['Smartphone', r.has_smartphone ? 'Yes — can send result photos' : 'No'], ['Status', STATUS[st] || st]]) + '</div>' +
       '<h2>Coordinator’s notes</h2><div class="notes">' + esc(r.admin_notes || '') + '</div>' +
       '<div class="sign"><div><i></i><span>Agent’s signature &amp; date</span></div><div><i></i><span>Coordinator’s name, signature &amp; date</span></div></div>' +

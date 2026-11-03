@@ -582,6 +582,9 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
 
 /* ===== agent passport photos + CV pack ===== */
 .ag-ph-cell{width:58px}
+#agGroups{max-height:520px;overflow:auto}
+.ag-grp{max-width:220px;font-size:.82rem;line-height:1.35}
+.ag-grp.none{color:var(--muted)}
 #agents #agKpis{grid-template-columns:repeat(5,1fr)}
 @media(max-width:1100px){#agents #agKpis{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){#agents #agKpis{grid-template-columns:1fr 1fr}}
@@ -1046,6 +1049,10 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                 </div>
             </div>
             <div class="panel">
+                <div class="panel-head"><h2>Agents by group</h2><span class="filter-status" id="agGroupNote"></span></div>
+                <div class="panel-body"><ul class="break-list" id="agGroups"><li class="loading-note">Loading…</li></ul></div>
+            </div>
+            <div class="panel">
                 <div class="panel-head">
                     <h2>Agents <span class="filter-status" id="agCount"></span></h2>
                     <div class="table-tools">
@@ -1055,7 +1062,10 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                         <select id="agPhotoFilter" aria-label="Filter by photo" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff">
                             <option value="">All photos</option><option value="yes">Has photo</option><option value="no">Photo needed</option>
                         </select>
-                        <input type="search" class="search-input" id="agSearch" placeholder="Search name, phone, ward, PU…">
+                        <select id="agGroupFilter" aria-label="Filter by group" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff;max-width:220px">
+                            <option value="">All groups</option>
+                        </select>
+                        <input type="search" class="search-input" id="agSearch" placeholder="Search name, phone, group, ward, PU…">
                         <button class="btn btn-cv" id="agCvBtn" title="Printable CVs with passport photos">Agent CVs (PDF)</button>
                         <button class="btn btn-gold" id="agExportBtn">Export CSV</button>
                     </div>
@@ -1063,8 +1073,8 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                 <div class="panel-body">
                     <div class="table-scroll" style="max-height:640px;overflow:auto">
                         <table>
-                            <thead><tr><th>Photo</th><th>Date</th><th>Name</th><th>WhatsApp</th><th>Where (LGA, state · ward)</th><th>Polling unit</th><th>Role</th><th>Votes here</th><th>Status</th></tr></thead>
-                            <tbody id="agTableBody"><tr><td colspan="9" class="loading-note">Loading…</td></tr></tbody>
+                            <thead><tr><th>Photo</th><th>Date</th><th>Name</th><th>Group</th><th>WhatsApp</th><th>Where (LGA, state · ward)</th><th>Polling unit</th><th>Role</th><th>Votes here</th><th>Status</th></tr></thead>
+                            <tbody id="agTableBody"><tr><td colspan="10" class="loading-note">Loading…</td></tr></tbody>
                         </table>
                     </div>
                 </div>
@@ -2600,6 +2610,20 @@ let allAgents = [];
 let agCoverage = null;
 const AG_STATUS = [['new', 'New'], ['contacted', 'Contacted'], ['trained', 'Trained'], ['assigned', 'Assigned'], ['declined', 'Declined']];
 const TOTAL_PUS = 176846;
+// which group brought the agent (same list as register.html; needs database/supabase_agent_groups_setup.sql)
+const AG_NO_GROUP = '(No group recorded)';
+const agGroup = r => FX.val(r.group_name);
+
+function fillAgentGroupFilter() {
+    const sel = $('agGroupFilter'), picked = sel.value;
+    const groups = new Set(OFFICIAL_GROUPS);
+    let none = false;
+    allAgents.forEach(r => { const g = agGroup(r); if (g) groups.add(g); else none = true; });
+    sel.length = 1;                                           // keep "All groups"
+    [...groups].sort((a, b) => a.localeCompare(b)).forEach(g => sel.add(new Option(g, g)));
+    if (none) sel.add(new Option(AG_NO_GROUP, '__NONE__'));
+    sel.value = [...sel.options].some(o => o.value === picked) ? picked : '';
+}
 
 async function fetchAll(table) {
     let rows = [], from = 0; const STEP = 1000;
@@ -2621,8 +2645,8 @@ async function loadAgents() {
     try {
         allAgents = await fetchAll('pu_agents');
     } catch (error) {
-        $('agKpis').innerHTML = ''; $('agRoles').innerHTML = $('agCoverage').innerHTML = '<li class="empty-note">—</li>';
-        body.innerHTML = `<tr><td colspan="9" class="empty-note">${tableMissing(error)
+        $('agKpis').innerHTML = ''; $('agRoles').innerHTML = $('agCoverage').innerHTML = $('agGroups').innerHTML = '<li class="empty-note">—</li>';
+        body.innerHTML = `<tr><td colspan="10" class="empty-note">${tableMissing(error)
             ? 'Agent sign-ups will show here once you run <b>database/supabase_pu_agents_setup.sql</b> in Supabase.'
             : 'Could not load agents: ' + escapeHtml(error.message)}</td></tr>`;
         return;
@@ -2631,6 +2655,8 @@ async function loadAgents() {
         const { data, error } = await sb.rpc('pu_coverage');
         agCoverage = error ? null : data;
     } catch (_) { agCoverage = null; }
+    await loadOfficialGroups();
+    fillAgentGroupFilter();
     const badge = $('agBadge');
     const fresh = allAgents.filter(r => (r.status || 'new') === 'new').length;
     if (badge) { badge.textContent = fresh ? String(fresh) : ''; badge.hidden = !fresh; }
@@ -2641,12 +2667,14 @@ function filteredAgents() {
     const q = ($('agSearch').value || '').trim().toLowerCase();
     const st = $('agStatusFilter').value;
     const ph = $('agPhotoFilter').value;
+    const gp = $('agGroupFilter').value;
     return allAgents.filter(r => {
         if (st && (r.status || 'new') !== st) return false;
         if (ph === 'yes' && !r.photo_path) return false;
         if (ph === 'no' && r.photo_path) return false;
+        if (gp && (gp === '__NONE__' ? agGroup(r) : agGroup(r) !== gp)) return false;
         if (q) {
-            const hay = [r.full_name, r.phone, r.whatsapp, r.email, r.state, r.lga, r.ward, r.polling_unit, r.delimitation, r.role].map(x => String(x || '').toLowerCase());
+            const hay = [r.full_name, r.phone, r.whatsapp, r.email, r.state, r.lga, r.ward, r.polling_unit, r.delimitation, r.role, r.group_name].map(x => String(x || '').toLowerCase());
             if (!hay.some(x => x.includes(q))) return false;
         }
         return true;
@@ -2703,10 +2731,27 @@ function renderAgents() {
     mini('Have a smartphone', FX.pctS(rows.filter(r => r.has_smartphone).length, rows.length), 'for result photos');
     mini('Served before', FX.pctS(rows.filter(r => r.experience === 'Served before').length, rows.length), 'experienced agents');
 
+    // which group brought them — every group is listed, so groups with no agents yet show at 0
+    const gt = new Map(FX.tally(rows, r => agGroup(r) || AG_NO_GROUP).entries);
+    if (!$('agGroupFilter').value) OFFICIAL_GROUPS.forEach(g => { if (!gt.has(g)) gt.set(g, 0); });
+    const gl = [...gt.entries()].sort((a, b) => b[1] - a[1] || (a[0] === AG_NO_GROUP) - (b[0] === AG_NO_GROUP) || a[0].localeCompare(b[0]));
+    const gMax = gl.length ? gl[0][1] || 1 : 1;
+    $('agGroups').innerHTML = gl.length && rows.length ? gl.map(([name, n]) => `
+        <li class="break-row leaf"><span class="break-name"${name === AG_NO_GROUP ? ' style="color:var(--muted)"' : ''}>${escapeHtml(name)}</span>
+        <span class="break-bar-track"><span class="break-bar" style="width:${n ? Math.max(4, Math.round(n / gMax * 100)) : 0}%"></span></span>
+        <span class="break-count">${n.toLocaleString()}</span><span class="break-pct">${FX.pctS(n, rows.length)}</span></li>`).join('')
+        : '<li class="empty-note">No sign-ups in this view.</li>';
+    const viaGroup = rows.filter(r => agGroup(r) && agGroup(r) !== 'New Registration');
+    const groupsActive = new Set(viaGroup.map(agGroup));
+    const groupsAll = new Set([...OFFICIAL_GROUPS.filter(g => g !== 'New Registration'), ...groupsActive]);   // + any group since hidden from the form
+    $('agGroupNote').textContent = rows.length
+        ? `${groupsActive.size.toLocaleString()} of ${groupsAll.size.toLocaleString()} groups have brought agents · ${FX.pctS(viaGroup.length, rows.length)} came through a group`
+        : '';
+
     // table
     $('agCount').textContent = rows.length === all.length ? `${all.length.toLocaleString()} total` : `${rows.length.toLocaleString()} of ${all.length.toLocaleString()}`;
     const body = $('agTableBody');
-    if (!rows.length) { body.innerHTML = `<tr><td colspan="9" class="empty-note">${all.length ? 'No agents match.' : 'No agent sign-ups yet.'}</td></tr>`; return; }
+    if (!rows.length) { body.innerHTML = `<tr><td colspan="10" class="empty-note">${all.length ? 'No agents match.' : 'No agent sign-ups yet.'}</td></tr>`; return; }
     const d = s => new Date(s).toLocaleString('en-NG', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
     body.innerHTML = rows.slice(0, 500).map(r => {
         const wa = waLink(r.whatsapp || r.phone), cur = r.status || 'new';
@@ -2719,6 +2764,7 @@ function renderAgents() {
             ${photoCell}
             <td class="mono">${escapeHtml(d(r.created_at))}</td>
             <td><b>${escapeHtml(r.full_name || '')}</b></td>
+            <td class="ag-grp${agGroup(r) ? '' : ' none'}">${escapeHtml(agGroup(r) || '—')}</td>
             <td class="mono">${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="color:var(--green-dark)">${escapeHtml(r.whatsapp || r.phone)}</a>` : escapeHtml(r.phone || '')}</td>
             <td>${escapeHtml(pretty(r.lga || ''))}, ${escapeHtml(pretty(r.state || ''))}${r.ward ? `<br><span style="color:var(--muted)">${escapeHtml(pretty(r.ward))}</span>` : ''}</td>
             <td>${r.polling_unit ? escapeHtml(pretty(r.polling_unit)) + (r.delimitation ? `<br><span class="mono" style="color:var(--muted)">${escapeHtml(r.delimitation)}</span>` : '') : '—'}</td>
@@ -2726,7 +2772,7 @@ function renderAgents() {
             <td>${escapeHtml(r.registered_here || '—')}</td>
             <td><select class="status-select ag-status" data-v="${cur}" data-id="${escapeHtml(r.id)}">${opts}</select></td>
         </tr>`;
-    }).join('') + (rows.length > 500 ? `<tr><td colspan="9" class="empty-note">Showing the newest 500 — use search or Export CSV for the rest.</td></tr>` : '');
+    }).join('') + (rows.length > 500 ? `<tr><td colspan="10" class="empty-note">Showing the newest 500 — use search or Export CSV for the rest.</td></tr>` : '');
     fillAgentPhotos();
 }
 
@@ -2810,6 +2856,8 @@ function agentScopeText(rows) {
     const st = $('agStatusFilter'), ph = $('agPhotoFilter'), q = ($('agSearch').value || '').trim();
     if (st.value) bits.push('status: ' + st.options[st.selectedIndex].text);
     if (ph.value) bits.push(ph.options[ph.selectedIndex].text.toLowerCase());
+    const gp = $('agGroupFilter');
+    if (gp.value) bits.push('group: ' + gp.options[gp.selectedIndex].text);
     if (q) bits.push('search “' + q + '”');
     const withPhoto = rows.filter(r => r.photo_path).length;
     return `${rows.length.toLocaleString()} agent${rows.length === 1 ? '' : 's'} in this view · ${withPhoto.toLocaleString()} with a photo` + (bits.length ? ' · ' + bits.join(' · ') : ' · all agents');
@@ -2847,9 +2895,10 @@ async function updateAgentStatus(sel) {
 $('agSearch').addEventListener('input', renderAgents);
 $('agStatusFilter').addEventListener('change', renderAgents);
 $('agPhotoFilter').addEventListener('change', renderAgents);
+$('agGroupFilter').addEventListener('change', renderAgents);
 $('agTableBody').addEventListener('change', e => { const s = e.target.closest('.ag-status'); if (s) updateAgentStatus(s); });
 $('agExportBtn').addEventListener('click', () => downloadCsv('fixnaija-pu-agents',
-    ['created_at', 'status', 'full_name', 'phone', 'whatsapp', 'email', 'state', 'lga', 'ward', 'polling_unit', 'delimitation', 'role', 'registered_here', 'experience', 'has_smartphone', 'photo_path'], filteredAgents()));
+    ['created_at', 'status', 'full_name', 'phone', 'whatsapp', 'email', 'state', 'lga', 'ward', 'polling_unit', 'delimitation', 'role', 'group_name', 'registered_here', 'experience', 'has_smartphone', 'photo_path'], filteredAgents()));
 $('refreshLink').addEventListener('click', () => loadAgents());
 
 // =====================================================================

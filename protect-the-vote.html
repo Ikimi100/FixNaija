@@ -70,6 +70,7 @@
   .field input:focus,.field select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,102,58,.12)}
   .field input::placeholder{color:var(--faint)}
   .field .hint{display:block;font-size:.76rem;color:var(--faint);margin-top:6px}
+  .field.pv-group{margin-bottom:16px}
   .check{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--body);margin:6px 0 12px;line-height:1.6;cursor:pointer}
   .check input{accent-color:var(--green);width:18px;height:18px;flex:0 0 18px;margin-top:3px}
   .check a{color:var(--green);font-weight:600}
@@ -355,7 +356,54 @@
           <div class="field"><label for="pvPU">Polling unit</label><select id="pvPU" disabled><option value="">Select your polling unit</option></select><span class="loading-line" id="pvPuLoading"><i></i> Loading polling units…</span><span class="hint">Pick the unit where you vote, if you know it.</span></div>
         </div>
 
-        <div class="sub">Your post</div>
+        <div class="sub">Your group &amp; post</div>
+        <div class="field pv-group"><label for="pvGroup">Your group *</label><select id="pvGroup" required>
+            <option value="">Select your group</option>
+            <option value="New Registration">New Registration — I'm registering myself</option>
+            <option value="PAA FIX NAIJA">PAA FIX NAIJA</option>
+            <option value="BENUE ARISE FOR PAA">BENUE ARISE FOR PAA</option>
+            <option value="IBBN – EL BUBA">IBBN – EL BUBA</option>
+            <option value="New Green Congress (NGC)">New Green Congress (NGC)</option>
+            <option value="United for Adewole Progress 2027">United for Adewole Progress 2027</option>
+            <option value="Prince Adewole Adebayo Grassroots Movement (PAAGM)">Prince Adewole Adebayo Grassroots Movement (PAAGM)</option>
+            <option value="Dominion Force Association of Nigeria">Dominion Force Association of Nigeria</option>
+            <option value="19 Northern Stars">19 Northern Stars</option>
+            <option value="RESURRECTION PRAYING MOTHER OF NATION">RESURRECTION PRAYING MOTHER OF NATION</option>
+            <option value="YOWICAN">YOWICAN</option>
+            <option value="GREAT NIGERIA AMBASSADORS">GREAT NIGERIA AMBASSADORS</option>
+            <option value="MISSIONARIES GRASSROOTS SUPPORT FOR NIGERIA">MISSIONARIES GRASSROOTS SUPPORT FOR NIGERIA</option>
+            <option value="NATIONAL KINGDOM VANGUARD">NATIONAL KINGDOM VANGUARD</option>
+            <option value="CAMPUS ACTION FOR NIGERIA">CAMPUS ACTION FOR NIGERIA</option>
+            <option value="MOVEMENT FOR PROGRESSIVE NIGERIA">MOVEMENT FOR PROGRESSIVE NIGERIA</option>
+            <option value="NIGERIA INTERCESSORS MOVEMENT">NIGERIA INTERCESSORS MOVEMENT</option>
+            <option value="Muslims Mobilisation Group">Muslims Mobilisation Group</option>
+            <option value="SOUTH SOUTH COALITION FOR ADEBAYO">SOUTH SOUTH COALITION FOR ADEBAYO</option>
+            <option value="SOUTH EAST FOR GOOD GOVERNANCE">SOUTH EAST FOR GOOD GOVERNANCE</option>
+            <option value="SOUTH WEST ALLIANCE FOR PROGRESS">SOUTH WEST ALLIANCE FOR PROGRESS</option>
+            <option value="EASTERN BLOC FOR DEMOCRACY">EASTERN BLOC FOR DEMOCRACY</option>
+            <option value="NEW NIGERIA MOVEMENT OF SOUTH SOUTH REGION">NEW NIGERIA MOVEMENT OF SOUTH SOUTH REGION</option>
+            <option value="NORTH WEST YOUTH MOVEMENT FOR ADEWOLE">NORTH WEST YOUTH MOVEMENT FOR ADEWOLE</option>
+            <option value="AGENDA FOR PROGRESSIVE NIGERIA">AGENDA FOR PROGRESSIVE NIGERIA</option>
+            <option value="ASSOCIATION FOR BETTER NIGERIA">ASSOCIATION FOR BETTER NIGERIA</option>
+            <option value="PROJECT-7000">PROJECT-7000</option>
+            <option value="AFENIFERE NATIONAL YOUTH COUNCIL (ANYC)">AFENIFERE NATIONAL YOUTH COUNCIL (ANYC)</option>
+            <option value="KANO DEMOCRACY COALITION OF FULANI (IDC -FULANI)">KANO DEMOCRACY COALITION OF FULANI (IDC -FULANI)</option>
+            <option value="NORTHERN COALITION NETWORK (NCN)">NORTHERN COALITION NETWORK (NCN)</option>
+            <option value="SOCIAL MEDIA AWARENESS AMS PROMOTION DEVELOPMENT ASSOCIATION (SMAPDA)">SOCIAL MEDIA AWARENESS AMS PROMOTION DEVELOPMENT ASSOCIATION (SMAPDA)</option>
+            <option value="SOUTHERN NIGERIA FOR ADEBAYO">SOUTHERN NIGERIA FOR ADEBAYO</option>
+            <option value="SOUTH EAST FOR DEMOCRACY">SOUTH EAST FOR DEMOCRACY</option>
+            <option value="COCIN - Church of Christ in Nations">COCIN - Church of Christ in Nations</option>
+            <option value="ECWA - (Evangelical Church Winning All)">ECWA - (Evangelical Church Winning All)</option>
+            <option value="NKST - (Nongo u Kristu u I Ser u Sha Tar)">NKST - (Nongo u Kristu u I Ser u Sha Tar)</option>
+            <option value="ERCC - (Evangelical Reformed Church of Christ)">ERCC - (Evangelical Reformed Church of Christ)</option>
+            <option value="CRCN - (Christian Reformed Church of Nigeria)">CRCN - (Christian Reformed Church of Nigeria)</option>
+            <option value="WESTERN REGION COALITION FOR ADEBAYO">WESTERN REGION COALITION FOR ADEBAYO</option>
+            <option value="NUMAN FEDERATION CARNIVAL TROUPES">NUMAN FEDERATION CARNIVAL TROUPES</option>
+            <option value="GREAT NIGERIA MOVEMENT">GREAT NIGERIA MOVEMENT</option>
+            <option value="AbegShift4PAA2027">AbegShift4PAA2027</option>
+            <option value="HEKAN (United Church of Christ in Nigeria, UCCN)">HEKAN (United Church of Christ in Nigeria, UCCN)</option>
+            <option value="GOOD GOVERNANCE FOR THE PEOPLE SUPPORT GROUP">GOOD GOVERNANCE FOR THE PEOPLE SUPPORT GROUP</option>
+          </select><span class="hint">Signing up through a group? Choose it here — otherwise pick “New Registration”.</span></div>
         <div class="frow">
           <div class="field"><label for="pvRole">Role *</label><select id="pvRole" required>
             <option value="">Choose a role</option>
@@ -404,7 +452,7 @@
       <details class="qa"><summary>Who officially appoints agents?</summary><div class="a">Party agents are formally nominated by the party and their details are submitted to INEC before the election. Signing up here puts your name forward; your coordinator will guide you through training and nomination.</div></details>
       <details class="qa"><summary>What if something goes wrong on the day?</summary><div class="a">Stay calm and safe. Write down what happened and the time, photograph what you are allowed to, and report to your coordinator straight away. Never get into an argument or a fight — your job is to watch and record.</div></details>
       <details class="qa"><summary>Why do you need my photograph?</summary><div class="a">When the party submits its agents to INEC, each agent's details go with a passport photograph. Use a recent, clear photo of your face on a plain background — the page shapes it to passport size for you.</div></details>
-      <details class="qa"><summary>How is my information used?</summary><div class="a">Only to organise training, election-day duties and your nomination as a party agent — your details and photograph go to the party and INEC for that, and nowhere else. They are never sold, and your photo is never shown on the website. See our <a href="privacy.html">Privacy Policy</a>.</div></details>
+      <details class="qa"><summary>How is my information used?</summary><div class="a">Only to organise training, election-day duties and your nomination as a party agent — your details and photograph go to the party and INEC for that, and nowhere else. They are never sold, and your photo is never shown on the website. The group you choose simply shows us which groups are bringing in agents. See our <a href="privacy.html">Privacy Policy</a>.</div></details>
     </div>
   </div>
 </section>
@@ -462,6 +510,22 @@
     $('pvRole').value = b.dataset.role;
     $('signup').scrollIntoView({ behavior: 'smooth' });
   }));
+
+  /* groups: the same list as the register page, managed at form-options.html.
+     The <option>s in the HTML are the fallback if this lookup fails. */
+  (async function loadGroups() {
+    try {
+      const q = new URLSearchParams({ select: 'value,label,sort_order', field: 'eq.group_name', active: 'eq.true', order: 'sort_order.asc,label.asc' });
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/form_options?${q}`, { headers: H });
+      if (!r.ok) return;
+      const list = await r.json();
+      if (!Array.isArray(list) || !list.length) return;
+      const sel = $('pvGroup'), picked = sel.value;
+      sel.length = 1;                                        // keep "Select your group"
+      list.forEach(o => sel.add(new Option(o.label || o.value, o.value)));
+      if (picked && [...sel.options].some(o => o.value === picked)) sel.value = picked;
+    } catch (e) { console.warn('[FixNaija agents] Using built-in group list:', e); }
+  })();
 
   /* state → LGA → ward → polling unit (same lookups as the register page) */
   const cache = {};
@@ -568,6 +632,7 @@
       full_name: v('pvName'), phone: v('pvPhone'), whatsapp: v('pvWhatsApp') || null, email: v('pvEmail') || null,
       state: v('pvState'), lga: v('pvLGA'), ward: v('pvWard') || null,
       polling_unit: pu.value || null, delimitation: (opt && opt.dataset.delimitation) || null,
+      group_name: v('pvGroup') || null,
       role: v('pvRole'), registered_here: v('pvRegHere') || null, experience: v('pvExp') || null,
       has_smartphone: $('pvPhoneOk').checked, consent: $('pvConsent').checked,
       photo_path: null
@@ -585,7 +650,12 @@
         return;
       }
       btn.textContent = 'Sending…';
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/pu_agents`, { method: 'POST', headers: { ...H, 'Prefer': 'return=minimal' }, body: JSON.stringify(row) });
+      const send = body => fetch(`${SUPABASE_URL}/rest/v1/pu_agents`, { method: 'POST', headers: { ...H, 'Prefer': 'return=minimal' }, body: JSON.stringify(body) });
+      let r = await send(row);
+      if (r.status === 400 && /group_name/.test(await r.clone().text())) {
+        const { group_name, ...withoutGroup } = row;          // groups column not set up yet: save the agent anyway
+        r = await send(withoutGroup);
+      }
       if (r.ok) {
         let where = tc(row.state); if (row.lga) where = tc(row.lga) + ', ' + where; if (row.ward) where = tc(row.ward) + ', ' + where;
         if (row.polling_unit) where = tc(row.polling_unit) + ' — ' + where;
