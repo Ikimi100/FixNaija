@@ -586,6 +586,17 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
 .ag-grp{max-width:220px;font-size:.82rem;line-height:1.35}
 .ag-grp.none{color:var(--muted)}
 .ag-via{margin-top:3px;font-size:.74rem;color:var(--muted)}
+.ag-unit-tag{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:999px;font-size:.66rem;font-weight:700;letter-spacing:.03em}
+.ag-unit-tag.none{background:#fdecea;color:#b3261e}
+.ag-unit-tag.shared{background:#fff4e0;color:#9a5b00}
+.ag-unit-tag.coll{background:#eef2fb;color:#1f5fbf}
+.ag-move{display:block;margin-top:4px;border:0;background:none;padding:0;font:inherit;font-size:.72rem;font-weight:700;color:var(--green-dark);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#agUnitNote .acts{display:flex;gap:6px;flex-wrap:wrap}
+.mv-row{display:grid;gap:6px;margin-bottom:12px}
+.mv-row label{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mv-row select{padding:10px 11px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.9rem;background:#fff;width:100%}
+.mv-hint{font-size:.8rem;color:var(--muted);min-height:1.2em}
+.mv-hint.warn{color:#9a5b00}
 .ag-via a{color:var(--green-dark)}
 #agRecruiters,#agPages{max-height:520px;overflow:auto}
 .rec-row td{vertical-align:middle}
@@ -1054,6 +1065,7 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                 <p>Polling unit agent sign-ups &middot; coverage counts everyone not marked "declined"</p>
             </div>
             <div class="ins-kpis" id="agKpis"></div>
+            <div class="dup-note" id="agUnitNote" hidden><span><span class="ic">!</span><span id="agUnitNoteText"></span></span><span class="acts"><button class="btn btn-gold" type="button" data-unit-filter="none">No unit</button><button class="btn btn-gold" type="button" data-unit-filter="shared">Doubled up</button><button class="btn btn-gold" type="button" data-unit-filter="coll">Collation agents with a unit</button></span></div>
             <div class="dual-grid">
                 <div class="panel">
                     <div class="panel-head"><h2>Coverage by state</h2><span class="filter-status" id="agCovNote"></span></div>
@@ -1088,6 +1100,9 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                         <select id="agPhotoFilter" aria-label="Filter by photo" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff">
                             <option value="">All photos</option><option value="yes">Has photo</option><option value="no">Photo needed</option>
                         </select>
+                        <select id="agUnitFilter" aria-label="Filter by polling unit" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff">
+                            <option value="">All polling units</option><option value="has">Has a polling unit</option><option value="none">No polling unit</option><option value="shared">Sharing a unit (doubled up)</option><option value="coll">Collation agents with a unit</option>
+                        </select>
                         <select id="agGroupFilter" aria-label="Filter by group" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff;max-width:220px">
                             <option value="">All groups</option>
                         </select>
@@ -1109,6 +1124,17 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                 </div>
             </div>
                     <input type="file" id="agPhotoInput" accept="image/*" hidden>
+            <div class="cv-modal" id="agMoveModal" hidden>
+                <div class="cv-box" role="dialog" aria-modal="true" aria-labelledby="agMoveTitle">
+                    <h3 id="agMoveTitle">Set polling unit</h3>
+                    <p class="cv-sub" id="agMoveWho"></p>
+                    <div class="mv-row"><label for="agMoveWard">Ward</label><select id="agMoveWard"></select></div>
+                    <div class="mv-row"><label for="agMovePU">Polling unit</label><select id="agMovePU"></select><span class="mv-hint" id="agMoveHint"></span></div>
+                    <div class="mv-row"><label for="agMoveRole">Role</label><select id="agMoveRole"><option>Polling unit agent</option><option>Ward collation agent</option><option>LGA collation agent</option><option>Reserve / runner</option></select></div>
+                    <p class="cv-note">Empty units are listed first. Every polling unit should have one polling unit agent; put a second person on a unit as its reserve.</p>
+                    <div class="cv-btns"><button class="btn btn-ghost" id="agMoveCancel" type="button">Cancel</button><button class="btn btn-cv" id="agMoveSave" type="button">Save</button></div>
+                </div>
+            </div>
             <div class="cv-modal" id="agCvModal" hidden>
                 <div class="cv-box" role="dialog" aria-modal="true" aria-labelledby="agCvTitle">
                     <h3 id="agCvTitle">Agent CVs (PDF)</h3>
@@ -2646,6 +2672,20 @@ const AG_NO_GROUP = '(No group recorded)';
 const agGroup = r => FX.val(r.group_name);
 // how they signed up: on protect-the-vote themselves, or by a group recruiter (needs database/supabase_group_agent_drive_setup.sql)
 const agSource = r => r.signup_source === 'group_page' ? 'group_page' : 'self';
+// one agent per polling unit: only a "Polling unit agent" covers a unit
+const agActive = r => (r.status || 'new') !== 'declined';
+const isPUAgent = r => r.role === 'Polling unit agent';
+let agUnitCount = new Map();                                  // delimitation → active polling unit agents
+function countUnits() {
+    agUnitCount = new Map();
+    allAgents.forEach(r => { if (agActive(r) && isPUAgent(r) && r.delimitation) agUnitCount.set(r.delimitation, (agUnitCount.get(r.delimitation) || 0) + 1); });
+}
+const agUnitState = r => {
+    if (!r.delimitation) return 'none';
+    if (isPUAgent(r) && agActive(r) && (agUnitCount.get(r.delimitation) || 0) > 1) return 'shared';
+    if (!isPUAgent(r) && r.role !== 'Reserve / runner') return 'coll';
+    return 'has';
+};
 
 function fillAgentGroupFilter() {
     const sel = $('agGroupFilter'), picked = sel.value;
@@ -2702,8 +2742,11 @@ function filteredAgents() {
     const ph = $('agPhotoFilter').value;
     const gp = $('agGroupFilter').value;
     const src = $('agSourceFilter').value;
+    const un = $('agUnitFilter').value;
     return allAgents.filter(r => {
         if (src && agSource(r) !== src) return false;
+        if (un === 'has' && !r.delimitation) return false;
+        if (un && un !== 'has' && agUnitState(r) !== un) return false;
         if (st && (r.status || 'new') !== st) return false;
         if (ph === 'yes' && !r.photo_path) return false;
         if (ph === 'no' && r.photo_path) return false;
@@ -2719,7 +2762,17 @@ function filteredAgents() {
 function renderAgents() {
     const all = allAgents, rows = filteredAgents(), now = Date.now();
     const active = all.filter(r => (r.status || 'new') !== 'declined');
-    const coveredPUs = new Set(active.map(r => r.delimitation).filter(Boolean)).size;
+    countUnits();
+    const coveredPUs = agUnitCount.size;                        // units with a polling unit agent
+    const noUnit = active.filter(r => !r.delimitation).length;
+    const shared = active.filter(r => agUnitState(r) === 'shared').length;
+    const extra = shared - [...agUnitCount.values()].filter(n => n > 1).length;
+    const coll = active.filter(r => agUnitState(r) === 'coll').length;
+    const note = $('agUnitNote');
+    if (note) {
+        note.hidden = !(noUnit || extra || coll);
+        $('agUnitNoteText').textContent = `One agent for every polling unit: ${noUnit.toLocaleString()} agent${noUnit === 1 ? ' has' : 's have'} no polling unit · ${extra.toLocaleString()} extra polling unit agent${extra === 1 ? ' is' : 's are'} doubled up on a unit that is already covered · ${coll.toLocaleString()} collation agent${coll === 1 ? '' : 's'} listed a unit. Use “Move” on each one to put them on an empty unit.`;
+    }
     const states = new Set(active.map(r => FX.normState(r.state)).filter(Boolean)).size;
     const count = s => all.filter(r => (r.status || 'new') === s).length;
 
@@ -2805,7 +2858,7 @@ function renderAgents() {
             <td class="ag-grp${agGroup(r) ? '' : ' none'}">${escapeHtml(agGroup(r) || '—')}${agSource(r) === 'group_page' ? `<div class="ag-via">via ${escapeHtml(r.recruited_by_name || 'a recruiter')}${r.recruited_by_phone ? ` · <a href="${waLink(r.recruited_by_phone) || '#'}" target="_blank" rel="noopener">${escapeHtml(r.recruited_by_phone)}</a>` : ''}</div>` : ''}</td>
             <td class="mono">${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="color:var(--green-dark)">${escapeHtml(r.whatsapp || r.phone)}</a>` : escapeHtml(r.phone || '')}</td>
             <td>${escapeHtml(pretty(r.lga || ''))}, ${escapeHtml(pretty(r.state || ''))}${r.ward ? `<br><span style="color:var(--muted)">${escapeHtml(pretty(r.ward))}</span>` : ''}</td>
-            <td>${r.polling_unit ? escapeHtml(pretty(r.polling_unit)) + (r.delimitation ? `<br><span class="mono" style="color:var(--muted)">${escapeHtml(r.delimitation)}</span>` : '') : '—'}</td>
+            <td>${r.polling_unit ? escapeHtml(pretty(r.polling_unit)) + (r.delimitation ? `<br><span class="mono" style="color:var(--muted)">${escapeHtml(r.delimitation)}</span>` : '') : '—'}${(() => { const s = agUnitState(r); return s === 'none' ? '<br><span class="ag-unit-tag none">No unit</span>' : s === 'shared' ? `<br><span class="ag-unit-tag shared">Doubled up · ${agUnitCount.get(r.delimitation)} agents</span>` : s === 'coll' ? '<br><span class="ag-unit-tag coll">Collation agent</span>' : ''; })()}<button type="button" class="ag-move" data-move="${escapeHtml(r.id)}">${r.delimitation ? 'Move' : '+ Set unit'}</button></td>
             <td>${escapeHtml(r.role || '')}</td>
             <td>${escapeHtml(r.registered_here || '—')}</td>
             <td><select class="status-select ag-status" data-v="${cur}" data-id="${escapeHtml(r.id)}">${opts}</select></td>
@@ -2948,6 +3001,8 @@ function agentScopeText(rows) {
     if (gp.value) bits.push('group: ' + gp.options[gp.selectedIndex].text);
     const sr = $('agSourceFilter');
     if (sr.value) bits.push(sr.options[sr.selectedIndex].text.toLowerCase());
+    const un = $('agUnitFilter');
+    if (un.value) bits.push(un.options[un.selectedIndex].text.toLowerCase());
     if (q) bits.push('search “' + q + '”');
     const withPhoto = rows.filter(r => r.photo_path).length;
     return `${rows.length.toLocaleString()} agent${rows.length === 1 ? '' : 's'} in this view · ${withPhoto.toLocaleString()} with a photo` + (bits.length ? ' · ' + bits.join(' · ') : ' · all agents');
@@ -2987,6 +3042,71 @@ $('agStatusFilter').addEventListener('change', renderAgents);
 $('agPhotoFilter').addEventListener('change', renderAgents);
 $('agGroupFilter').addEventListener('change', renderAgents);
 $('agSourceFilter').addEventListener('change', renderAgents);
+$('agUnitFilter').addEventListener('change', renderAgents);
+$('agUnitNote').addEventListener('click', e => { const b = e.target.closest('[data-unit-filter]'); if (!b) return; $('agUnitFilter').value = b.dataset.unitFilter; renderAgents(); $('agTableBody').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+// ---------- move an agent to a polling unit ----------
+let agMoving = null, agMoveUnits = [];
+async function agMoveLoadUnits() {
+    const r = agMoving, ward = $('agMoveWard').value, sel = $('agMovePU');
+    sel.innerHTML = '<option value="">Loading polling units…</option>'; sel.disabled = true; agMoveUnits = [];
+    if (!ward) { sel.innerHTML = '<option value="">Choose a ward first</option>'; return; }
+    const { data, error } = await sb.rpc('ward_agent_coverage', { p_state: r.state, p_lga: r.lga, p_ward: ward });
+    if (ward !== $('agMoveWard').value) return;
+    if (error) { sel.innerHTML = '<option value="">Could not load polling units</option>'; return; }
+    agMoveUnits = (data || []).filter(x => x.polling_unit).map(x => ({ name: x.polling_unit, code: x.delimitation, agents: Number(x.agents) || 0, reserves: Number(x.reserves) || 0 }));
+    // the agent's own place doesn't count against the unit they're already on
+    agMoveUnits.forEach(u => { if (u.code === r.delimitation && isPUAgent(r) && agActive(r)) u.agents = Math.max(0, u.agents - 1); });
+    const ordered = agMoveUnits.slice().sort((a, b) => (a.agents > 0) - (b.agents > 0) || String(a.code).localeCompare(String(b.code), 'en', { numeric: true }));
+    sel.innerHTML = '<option value="">Choose a polling unit</option>' + ordered.map(u =>
+        `<option value="${escapeHtml(u.code)}">${u.agents ? '● ' : '○ '}${escapeHtml(pretty(u.name))} · ${escapeHtml(u.code)} — ${u.agents ? 'has an agent' : 'EMPTY'}${u.reserves ? ` (+${u.reserves} reserve)` : ''}</option>`).join('');
+    sel.disabled = false;
+    if (r.delimitation && agMoveUnits.some(u => u.code === r.delimitation)) sel.value = r.delimitation;
+    agMoveHint();
+}
+function agMoveHint() {
+    const u = agMoveUnits.find(x => x.code === $('agMovePU').value), h = $('agMoveHint');
+    h.classList.remove('warn');
+    if (!u) { h.textContent = `${agMoveUnits.filter(x => !x.agents).length} empty unit(s) in this ward.`; return; }
+    if (u.agents && $('agMoveRole').value === 'Polling unit agent') { h.textContent = 'This unit already has a polling unit agent — pick an empty unit, or make this person its reserve.'; h.classList.add('warn'); }
+    else h.textContent = u.agents ? 'This person will be a back-up at a covered unit.' : '✓ Empty unit — this person will cover it.';
+}
+$('agTableBody').addEventListener('click', async e => {
+    const b = e.target.closest('[data-move]'); if (!b) return;
+    const r = allAgents.find(x => String(x.id) === b.dataset.move); if (!r) return;
+    agMoving = r;
+    $('agMoveTitle').textContent = r.delimitation ? 'Move to another polling unit' : 'Set polling unit';
+    $('agMoveWho').textContent = `${r.full_name} · ${pretty(r.lga || '')}, ${pretty(r.state || '')}${r.group_name ? ' · ' + r.group_name : ''}`;
+    $('agMoveRole').value = r.role === 'Reserve / runner' ? 'Reserve / runner' : 'Polling unit agent';
+    const ws = $('agMoveWard'); ws.innerHTML = '<option value="">Loading wards…</option>';
+    $('agMovePU').innerHTML = ''; $('agMoveHint').textContent = '';
+    $('agMoveModal').hidden = false;
+    const { data, error } = await sb.rpc('get_wards', { p_state: r.state, p_lga: r.lga });
+    if (error || !data) { ws.innerHTML = r.ward ? `<option value="${escapeHtml(r.ward)}">${escapeHtml(pretty(r.ward))}</option>` : '<option value="">Could not load wards</option>'; }
+    else ws.innerHTML = '<option value="">Choose a ward</option>' + data.map(w => `<option value="${escapeHtml(w.ward)}">${escapeHtml(pretty(w.ward))}</option>`).join('');
+    if (r.ward) ws.value = r.ward;
+    agMoveLoadUnits();
+});
+$('agMoveWard').addEventListener('change', agMoveLoadUnits);
+$('agMovePU').addEventListener('change', agMoveHint);
+$('agMoveRole').addEventListener('change', agMoveHint);
+$('agMoveCancel').addEventListener('click', () => { $('agMoveModal').hidden = true; });
+$('agMoveModal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
+$('agMoveSave').addEventListener('click', async () => {
+    const r = agMoving, u = agMoveUnits.find(x => x.code === $('agMovePU').value), role = $('agMoveRole').value;
+    if (!u) { $('agMoveHint').textContent = 'Choose a polling unit.'; $('agMoveHint').classList.add('warn'); return; }
+    if (u.agents && role === 'Polling unit agent') { agMoveHint(); return; }
+    const btn = $('agMoveSave'); btn.disabled = true; btn.textContent = 'Saving…';
+    const patch = { ward: $('agMoveWard').value, polling_unit: u.name, delimitation: u.code, role };
+    const { error } = await sb.from('pu_agents').update(patch).eq('id', r.id);
+    btn.disabled = false; btn.textContent = 'Save';
+    if (error) { alert('Could not move this agent: ' + error.message); return; }
+    Object.assign(r, patch);
+    $('agMoveModal').hidden = true;
+    try { const { data, error: e2 } = await sb.rpc('pu_coverage'); if (!e2) agCoverage = data; } catch (_) {}
+    renderAgents();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('agMoveModal').hidden) $('agMoveModal').hidden = true; });
 $('agTableBody').addEventListener('change', e => { const s = e.target.closest('.ag-status'); if (s) updateAgentStatus(s); });
 $('agExportBtn').addEventListener('click', () => downloadCsv('fixnaija-pu-agents',
     ['created_at', 'status', 'full_name', 'phone', 'whatsapp', 'email', 'state', 'lga', 'ward', 'polling_unit', 'delimitation', 'role', 'group_name', 'signup_source', 'recruited_by_name', 'recruited_by_phone', 'registered_here', 'experience', 'has_smartphone', 'photo_path'], filteredAgents()));

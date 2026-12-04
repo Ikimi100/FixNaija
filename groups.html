@@ -118,6 +118,11 @@
       <div class="metric"><div class="n" id="mAgents">—</div><div class="l">Agents from groups</div></div>
       <div class="metric"><div class="n" id="mDays">—</div><div class="l">Days to election day</div></div>
     </div>
+    <div class="nat" id="nat" hidden>
+      <div class="nat-top"><span><b id="natCovered">—</b> of <b id="natTotal">—</b> polling units have an agent</span><span class="nat-pct" id="natPct"></span></div>
+      <div class="nat-bar"><i id="natBar"></i></div>
+      <div class="nat-sub"><b id="natEmpty">—</b> polling units still need one. One agent for every polling unit — every group can help close the gap.</div>
+    </div>
   </div>
 </header>
 
@@ -246,6 +251,17 @@
       </a>`;
     }).join('');
   }
+
+  G.national().then(n => {
+    if (!n) return;
+    const pct = n.covered_pus / n.total_pus * 100;
+    $('natCovered').textContent = G.fmt(n.covered_pus);
+    $('natTotal').textContent = G.fmt(n.total_pus);
+    $('natEmpty').textContent = G.fmt(n.total_pus - n.covered_pus);
+    $('natPct').textContent = (pct < 1 ? pct.toFixed(2) : pct.toFixed(1)) + '%';
+    $('natBar').style.width = Math.max(0.6, pct) + '%';
+    $('nat').hidden = false;
+  });
 
   (async function load() {
     const [list, stats] = await Promise.all([G.list(), G.stats()]);

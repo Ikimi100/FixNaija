@@ -57,6 +57,15 @@
   .pv-list li::before{content:"✓";flex:0 0 22px;height:22px;border-radius:50%;background:var(--green-tint);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;margin-top:2px}
   .pv-days{display:inline-flex;align-items:baseline;gap:10px;background:var(--green-deep);color:#cfe0d5;border-radius:10px;padding:14px 18px}
   .pv-days b{font-family:var(--display);font-weight:800;font-size:2rem;color:#fff;letter-spacing:-.04em;line-height:1}
+  .pu-taken{margin:0 0 18px;padding:16px 18px;border-radius:12px;border:1px solid #f5cfae;background:var(--orange-tint);color:#6d2f09}
+  .pu-taken[hidden]{display:none}
+  .pu-taken b{display:block;font-family:var(--display);font-weight:800;font-size:.98rem;color:inherit;margin-bottom:4px}
+  .pu-taken p{font-size:.86rem;line-height:1.55;margin:0 0 12px}
+  .pu-taken-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .pt-btn{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule-2);background:#fff;color:var(--ink);font-family:var(--text);font-weight:600;font-size:.84rem;cursor:pointer;text-align:left}
+  .pt-btn[hidden]{display:none}
+  .pt-btn:hover{border-color:var(--green)}
+  .pt-btn.main{background:var(--green);border-color:var(--green);color:#fff}
   .pv-grp{display:block;margin-top:16px;padding:16px 18px;border-radius:10px;background:#fff;border:1px solid var(--rule);text-decoration:none;color:var(--body);transition:border-color .2s,box-shadow .2s}
   .pv-grp:hover{border-color:var(--green);box-shadow:var(--shadow)}
   .pv-grp b{display:block;font-family:var(--display);font-weight:800;color:var(--ink);font-size:.98rem;margin-bottom:4px}
@@ -360,7 +369,12 @@
         </div>
         <div class="frow">
           <div class="field"><label for="pvWard">Ward *</label><select id="pvWard" required disabled><option value="">Select your ward</option></select><span class="loading-line" id="pvWardLoading"><i></i> Loading wards…</span></div>
-          <div class="field"><label for="pvPU">Polling unit</label><select id="pvPU" disabled><option value="">Select your polling unit</option></select><span class="loading-line" id="pvPuLoading"><i></i> Loading polling units…</span><span class="hint">Pick the unit where you vote, if you know it.</span></div>
+          <div class="field"><label for="pvPU" id="pvPULabel">Polling unit *</label><select id="pvPU" disabled><option value="">Select your polling unit</option></select><span class="loading-line" id="pvPuLoading"><i></i> Loading polling units…</span><span class="hint" id="pvPuHint">The unit you will cover — ideally where you vote.</span></div>
+        </div>
+        <div class="pu-taken" id="pvTaken" hidden role="status" aria-live="polite">
+          <b id="pvTakenTitle">This polling unit already has an agent.</b>
+          <p id="pvTakenText">Every polling unit needs one agent first. Stand at the nearest unit nobody is covering yet, or be the reserve (back-up) for this unit.</p>
+          <div class="pu-taken-btns"><button type="button" class="pt-btn main" id="pvUseEmpty"><span>Stand at <span id="pvEmptyName"></span> instead</span></button><button type="button" class="pt-btn" id="pvAsReserve">Be the reserve for this unit</button></div>
         </div>
 
         <div class="sub">Your group &amp; post</div>
@@ -414,7 +428,7 @@
         <div class="frow">
           <div class="field"><label for="pvRole">Role *</label><select id="pvRole" required>
             <option value="">Choose a role</option>
-            <option>Polling unit agent</option>
+            <option selected>Polling unit agent</option>
             <option>Ward collation agent</option>
             <option>LGA collation agent</option>
             <option>Reserve / runner</option>
@@ -455,6 +469,7 @@
     <div class="sec-head"><span class="eyebrow">Questions, answered</span><h2>Before you sign up</h2></div>
     <div class="faq">
       <details class="qa"><summary>Is this paid?</summary><div class="a">It is volunteer civic service. Your coordinator will explain the arrangements for your area during training.</div></details>
+      <details class="qa"><summary>What if my polling unit already has an agent?</summary><div class="a">Each polling unit gets one agent. If yours is already covered, the form suggests the nearest unit that has nobody yet — or you can sign up as the reserve for your own unit.</div></details>
       <details class="qa"><summary>Do I have to vote at the same polling unit?</summary><div class="a">It helps — you can vote and serve in the same place. If you are registered elsewhere, tell us and coordinators will match you to a unit that works.</div></details>
       <details class="qa"><summary>Who officially appoints agents?</summary><div class="a">Party agents are formally nominated by the party and their details are submitted to INEC before the election. Signing up here puts your name forward; your coordinator will guide you through training and nomination.</div></details>
       <details class="qa"><summary>What if something goes wrong on the day?</summary><div class="a">Stay calm and safe. Write down what happened and the time, photograph what you are allowed to, and report to your coordinator straight away. Never get into an argument or a fight — your job is to watch and record.</div></details>
@@ -515,6 +530,7 @@
   /* role cards pre-select the role */
   document.querySelectorAll('.pick').forEach(b => b.addEventListener('click', () => {
     $('pvRole').value = b.dataset.role;
+    unitCheck();
     $('signup').scrollIntoView({ behavior: 'smooth' });
   }));
 
@@ -576,16 +592,72 @@
     catch (_) { reset($('pvWard'), 'Could not load wards — try again'); }
     $('pvWardLoading').classList.remove('on');
   });
+  /* one agent per polling unit: show which units already have one */
+  let units = [], liveCounts = false;
+  function fillUnits() {
+    const sel = $('pvPU'), keep = sel.value;
+    sel.innerHTML = '<option value="">Select your polling unit</option>';
+    units.forEach(u => {
+      const tail = liveCounts ? (u.agents ? ' — has an agent' : ' — needs an agent') : '';
+      const o = new Option(tc(u.name) + (u.code ? ' · ' + u.code : '') + tail, u.name); o.dataset.delimitation = u.code || ''; sel.add(o);
+    });
+    if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+    sel.disabled = !units.length;
+    unitCheck();
+  }
   $('pvWard').addEventListener('change', async e => {
-    reset($('pvPU'), 'Select your polling unit');
+    reset($('pvPU'), 'Select your polling unit'); units = []; unitCheck();
     if (!e.target.value) return;
     $('pvPuLoading').classList.add('on');
+    const ward = e.target.value;
     try {
-      (await pus($('pvState').value, $('pvLGA').value, e.target.value)).forEach(p => { const o = new Option(tc(p.polling_unit) + (p.delimitation ? ' · ' + p.delimitation : ''), p.polling_unit); o.dataset.delimitation = p.delimitation || ''; $('pvPU').add(o); });
-      $('pvPU').disabled = false;
-    } catch (_) { reset($('pvPU'), 'Could not load polling units'); }
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ward_agent_coverage`, { method: 'POST', headers: H, body: JSON.stringify({ p_state: $('pvState').value, p_lga: $('pvLGA').value, p_ward: ward }) });
+      if (!r.ok) throw new Error('coverage ' + r.status);
+      const rows = await r.json();
+      if (ward !== $('pvWard').value) return;
+      units = rows.filter(x => x.polling_unit).map(x => ({ name: x.polling_unit, code: x.delimitation, agents: Number(x.agents) || 0 }));
+      liveCounts = true;
+    } catch (_) {
+      try {
+        units = (await pus($('pvState').value, $('pvLGA').value, ward)).map(p => ({ name: p.polling_unit, code: p.delimitation, agents: null }));
+        liveCounts = false;
+      } catch (__) { reset($('pvPU'), 'Could not load polling units'); units = []; }
+    }
+    if (ward !== $('pvWard').value) return;
+    if (units.length) fillUnits();
     $('pvPuLoading').classList.remove('on');
   });
+  const unitNo = c => { const m = String(c || '').match(/(\d+)\D*$/); return m ? Number(m[1]) : 0; };
+  function chosenUnit() { const o = $('pvPU').options[$('pvPU').selectedIndex]; const c = o && o.dataset.delimitation; return c ? units.find(u => u.code === c) || null : null; }
+  function nearestEmpty(code) {
+    const here = unitNo(code), empty = units.filter(u => u.code !== code && liveCounts && !u.agents);
+    empty.sort((a, b) => Math.abs(unitNo(a.code) - here) - Math.abs(unitNo(b.code) - here) || unitNo(a.code) - unitNo(b.code));
+    return empty[0] || null;
+  }
+  function unitCheck() {
+    const isPU = $('pvRole').value === 'Polling unit agent', u = chosenUnit();
+    $('pvPULabel').textContent = isPU ? 'Polling unit *' : 'Polling unit';
+    const box = $('pvTaken'), hint = $('pvPuHint');
+    if (isPU && u && liveCounts && u.agents > 0) {
+      const alt = nearestEmpty(u.code);
+      $('pvTakenTitle').textContent = `${tc(u.name)} already has an agent.`;
+      $('pvTakenText').textContent = alt
+        ? 'Every polling unit needs one agent first. Stand at the nearest unit nobody is covering yet, or be the reserve (back-up) for this unit.'
+        : 'Every unit in this ward already has an agent. Be the reserve for this unit, or pick a different role.';
+      $('pvUseEmpty').hidden = !alt;
+      if (alt) { $('pvEmptyName').textContent = tc(alt.name); $('pvUseEmpty').dataset.name = alt.name; }
+      box.hidden = false; hint.textContent = '';
+    } else {
+      box.hidden = true;
+      if (u && liveCounts && !isPU && $('pvRole').value === 'Reserve / runner' && u.agents) hint.textContent = 'You will be the reserve for this unit.';
+      else if (u && liveCounts && !u.agents) hint.textContent = '✓ Nobody covers this unit yet.';
+      else hint.textContent = 'The unit you will cover — ideally where you vote.';
+    }
+  }
+  $('pvPU').addEventListener('change', unitCheck);
+  $('pvRole').addEventListener('change', unitCheck);
+  $('pvUseEmpty').addEventListener('click', () => { $('pvPU').value = $('pvUseEmpty').dataset.name; unitCheck(); $('pvPU').focus(); });
+  $('pvAsReserve').addEventListener('click', () => { $('pvRole').value = 'Reserve / runner'; unitCheck(); });
 
   /* passport photograph: shaped + compressed in the browser, uploaded on submit */
   let photo = null;   // { blob, url, path? } — path is set once it has been uploaded
@@ -637,6 +709,11 @@
     e.preventDefault();
     const f = e.target;
     if (!f.checkValidity()) { f.reportValidity(); return; }
+    if ($('pvRole').value === 'Polling unit agent') {
+      const u = chosenUnit();
+      if (!u) { msg('Please choose the polling unit you will cover — every polling unit agent needs one.', 'err'); $('pvPU').focus(); return; }
+      if (liveCounts && u.agents > 0) { unitCheck(); $('pvTaken').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    }
     if (!photo) {
       photoNote('Please add your passport photograph — INEC needs it for every agent.', 'err');
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -688,6 +765,13 @@
         msg('Your photo did not reach us. Please press the button again to resend it.', 'err');
       }
       else if (r.status === 409 && t.includes('DUPLICATE_PHONE')) msg('This phone number has already signed up as an agent — you are on the list, and a coordinator will be in touch.', 'info');
+      else if (t.includes('PU_TAKEN')) {
+        const u = units.find(x => x.code === row.delimitation); if (u) u.agents = Math.max(1, u.agents || 0);
+        liveCounts = liveCounts || !!u; fillUnits();
+        msg('Someone has just signed up as the agent for this polling unit. Stand at the empty unit suggested above, or be its reserve.', 'info');
+        $('pvTaken').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      else if (t.includes('PU_REQUIRED')) msg('Please choose the polling unit you will cover — every polling unit agent needs one.', 'err');
       else { console.error('[FixNaija agents]', r.status, t); msg('Sorry, your sign-up did not go through. Please check your connection and try again.', 'err'); }
     } catch (x) {
       console.error('[FixNaija agents]', x); msg('Sorry, your sign-up did not go through. Please check your connection and try again.', 'err');

@@ -4,6 +4,7 @@
    FXGroups.list()       → Promise<[{ value, label }]>  every active group on the
                            registration form ("New Registration" left out), managed
                            at /form-options; falls back to the built-in list.
+   FXGroups.national()   → Promise<{ total_pus, covered_pus, … } | null>  national counts
    FXGroups.stats()      → Promise<[{ group_name, members, agents, … }] | null>
                            counts only, from group_drive_stats() in
                            database/supabase_group_agent_drive_setup.sql
@@ -66,7 +67,7 @@
       .then(function (r) { if (!r.ok) throw new Error('stats ' + r.status); return r.json(); })
       .then(function (rows) {
         return (rows || []).map(function (r) {
-          ['members', 'agents', 'agents_7_days', 'pus_covered', 'wards_covered', 'lgas_covered', 'states_covered', 'recruiters']
+          ['members', 'agents', 'agents_7_days', 'pus_covered', 'wards_covered', 'lgas_covered', 'states_covered', 'recruiters', 'pus_in_wards', 'empty_pus_in_wards']
             .forEach(function (k) { r[k] = Number(r[k]) || 0; });
           return r;
         });
@@ -74,7 +75,19 @@
       .catch(function (e) { console.warn('[FixNaija groups] Counts not available yet:', e); return null; });
   }
 
+  // national counts (pu_coverage_summary in database/supabase_one_agent_per_unit.sql); null if not set up
+  function national() {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/pu_coverage_summary', { method: 'POST', headers: H, body: '{}' })
+      .then(function (r) { if (!r.ok) throw new Error('national ' + r.status); return r.json(); })
+      .then(function (rows) {
+        var r = Array.isArray(rows) ? rows[0] : rows; if (!r) return null;
+        Object.keys(r).forEach(function (k) { r[k] = Number(r[k]) || 0; });
+        return r.total_pus ? r : null;
+      })
+      .catch(function (e) { console.warn('[FixNaija groups] National counts not available yet:', e); return null; });
+  }
+
   function fmt(n) { return Number(n || 0).toLocaleString('en-NG'); }
 
-  window.FXGroups = { SUPABASE_URL: SUPABASE_URL, KEY: KEY, H: H, SITE: SITE, FALLBACK: FALLBACK, slug: slug, path: path, list: list, stats: stats, fmt: fmt };
+  window.FXGroups = { SUPABASE_URL: SUPABASE_URL, KEY: KEY, H: H, SITE: SITE, FALLBACK: FALLBACK, slug: slug, path: path, list: list, stats: stats, national: national, fmt: fmt };
 })();

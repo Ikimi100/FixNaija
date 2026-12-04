@@ -115,7 +115,7 @@
       <div class="metric"><div class="n" id="mMembers">—</div><div class="l">Members registered</div></div>
       <div class="metric"><div class="n" id="mAgents">—</div><div class="l">Agents recruited</div></div>
       <div class="metric"><div class="n" id="mPUs">—</div><div class="l">Polling units covered</div></div>
-      <div class="metric"><div class="n" id="mWards">—</div><div class="l">Wards reached</div></div>
+      <div class="metric"><div class="n" id="mEmpty">—</div><div class="l" id="mEmptyL">Polling units still empty</div></div>
     </div>
   </div>
 </header>
@@ -147,7 +147,7 @@
         <ul>
           <li>Ask first. Only sign up people who have agreed to be an agent.</li>
           <li>Use the agent's own phone number — a coordinator will call them.</li>
-          <li>Aim for one agent at every polling unit, ideally someone who votes there, plus a reserve for the ward.</li>
+          <li>One agent for every polling unit. Fill the orange (empty) units first — a second person at a unit becomes its reserve.</li>
           <li>Take the passport photo against a plain, light wall, with the face filling the frame.</li>
           <li>Tell them it is volunteer civic service, and that training comes before election day.</li>
         </ul>
@@ -218,15 +218,12 @@
             </div>
           </div>
 
-          <div class="sub">Post</div>
-          <div class="frow">
-            <div class="field"><label for="agRole">Role *</label><select id="agRole" required>
-              <option>Polling unit agent</option>
-              <option>Ward collation agent</option>
-              <option>LGA collation agent</option>
-              <option>Reserve / runner</option>
-            </select></div>
-            <div class="field"><label for="agPU" id="agPULabel">Polling unit *</label><select id="agPU" required><option value="">Select the polling unit</option></select><span class="hint" id="agPuHint">Ideally the unit where they vote.</span></div>
+          <div class="sub">Polling unit</div>
+          <div class="field one"><label for="agPU" id="agPULabel">Polling unit this agent will cover *</label><select id="agPU" required><option value="">Select the polling unit</option></select><span class="hint" id="agPuHint">Ideally the unit where they vote. Every agent here is a polling unit agent.</span></div>
+          <div class="pu-taken" id="agTaken" hidden role="status" aria-live="polite">
+            <b id="agTakenTitle">This polling unit already has an agent.</b>
+            <p id="agTakenText">Every unit needs one agent first. Put this person at a unit nobody is covering yet, or add them as the reserve (back-up) for this unit.</p>
+            <div class="pu-taken-btns"><button type="button" class="pt-btn main" id="agUseEmpty"><span>Use <span id="agEmptyName"></span> instead</span></button><button type="button" class="pt-btn" id="agAsReserve">Add as reserve for this unit</button></div>
           </div>
           <div class="frow">
             <div class="field"><label for="agRegHere">Is this where they vote?</label><select id="agRegHere"><option value="">Choose</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
@@ -254,7 +251,7 @@
     <div class="faq">
       <details class="qa"><summary>Who can recruit on this page?</summary><div class="a">Anyone working for <b class="gpLabel">the group</b> in their own area. Your name and phone number are saved with each agent you sign up, so coordinators know who brought them in.</div></details>
       <details class="qa"><summary>Does the person have to agree?</summary><div class="a">Yes. Only sign up people who have agreed to stand as a party agent and are happy for their details and photo to go to the party and INEC for their nomination. Use their own phone number.</div></details>
-      <details class="qa"><summary>A polling unit already has an agent. Can I add another?</summary><div class="a">Yes — a second person can stand by as a reserve. But first fill the units that have nobody: tap “Need an agent” above the list to see them.</div></details>
+      <details class="qa"><summary>A polling unit already has an agent. Can I add another?</summary><div class="a">Each polling unit gets one agent. If you pick a unit that is already covered, the page offers the nearest empty unit instead — or you can add the person as that unit’s reserve. Tap “Need an agent” above the list to see the empty units.</div></details>
       <details class="qa"><summary>Can I recruit in another ward?</summary><div class="a">Yes. Use the “Ward” box above the polling units to switch to any ward in your LGA. To work in a different LGA, press “Change details”.</div></details>
       <details class="qa"><summary>What happens to the agents I sign up?</summary><div class="a">They join the agent list for your group and their polling unit. A coordinator contacts them on WhatsApp about training and their nomination. Their details are never shown on this website. See our <a href="/privacy">Privacy Policy</a>.</div></details>
       <details class="qa"><summary>I want to be an agent myself</summary><div class="a">You can sign yourself up with this form too, or use the <a id="gpSelfLink" href="/protect-the-vote">Protect the vote</a> page.</div></details>
@@ -385,7 +382,13 @@
     $('mMembers').textContent = G.fmt(stat.members);
     $('mAgents').textContent = G.fmt(stat.agents);
     $('mPUs').textContent = G.fmt(stat.pus_covered);
-    $('mWards').textContent = G.fmt(stat.wards_covered);
+    if (stat.pus_in_wards > 0) {
+      $('mEmpty').textContent = G.fmt(stat.empty_pus_in_wards);
+      $('mEmptyL').textContent = "Still empty in your group's wards";
+    } else {
+      const nat = await G.national();
+      if (nat) { $('mEmpty').textContent = G.fmt(nat.total_pus - nat.covered_pus); $('mEmptyL').textContent = 'Polling units still empty nationwide'; }
+    }
     if (stat.members > 0) {
       $('gpRankTxt').textContent = `#${i + 1} of ${all.length} groups by registered members`;
       $('gpRank').hidden = false;
@@ -491,7 +494,7 @@
       const rows = await r.json();
       if (ward !== work.ward) return;                       // the ward changed while loading
       work.live = true;
-      work.pus = rows.filter(x => x.polling_unit).map(x => ({ name: x.polling_unit, code: x.delimitation, agents: Number(x.agents) || 0, mine: Number(x.group_agents) || 0 }));
+      work.pus = rows.filter(x => x.polling_unit).map(x => ({ name: x.polling_unit, code: x.delimitation, agents: Number(x.agents) || 0, mine: Number(x.group_agents) || 0, reserves: Number(x.reserves) || 0 }));
       const wl = rows.find(x => !x.polling_unit);
       work.wardLevel = wl ? { agents: Number(wl.agents) || 0, mine: Number(wl.group_agents) || 0 } : null;
     } catch (err) {
@@ -502,7 +505,7 @@
         const r = await fetch(`${SUPABASE_URL}/rest/v1/polling_units?${q}`, { headers: H });
         if (!r.ok) throw new Error('pu ' + r.status);
         if (ward !== work.ward) return;
-        work.pus = (await r.json()).map(x => ({ name: x.polling_unit, code: x.delimitation, agents: null, mine: null }));
+        work.pus = (await r.json()).map(x => ({ name: x.polling_unit, code: x.delimitation, agents: null, mine: null, reserves: 0 }));
       } catch (e2) {
         $('bdGrid').innerHTML = '<div class="board-empty">Could not load the polling units. Check your connection, then pick the ward again.</div>';
         fillPuSelect();
@@ -515,7 +518,7 @@
   function renderBoard() {
     const pus = work.pus, total = pus.length;
     if (!total) {
-      $('bdGrid').innerHTML = '<div class="board-empty">We don\'t have a list of polling units for this ward yet. You can still sign up ward collation agents and runners below.</div>';
+      $('bdGrid').innerHTML = '<div class="board-empty">We don\'t have a list of polling units for this ward yet, so agents can\'t be placed here. Pick another ward, or tell your coordinator.</div>';
       $('bdNote').textContent = '';
       return;
     }
@@ -532,7 +535,7 @@
       btn('mine').textContent = `Your group's (${mine})`;
       $('bdFilter').hidden = false;
       const wl = work.wardLevel;
-      $('bdNote').textContent = 'Tap a polling unit to sign up an agent for it.' + (wl && wl.agents ? ` This ward also has ${wl.agents} ward-level agent${wl.agents === 1 ? '' : 's'} (collation agents and runners)${wl.mine ? `, ${wl.mine} from your group` : ''}.` : '');
+      $('bdNote').textContent = 'Tap an orange unit to sign up its agent.' + (wl && wl.agents ? ` ${wl.agents} other agent${wl.agents === 1 ? '' : 's'} in this ward ${wl.agents === 1 ? 'has' : 'have'} no polling unit yet — coordinators will place them.` : '');
     } else {
       $('bdNote').textContent = 'Tap a polling unit to sign up an agent for it. Live counts of which units already have agents will show here soon.';
     }
@@ -547,11 +550,12 @@
     $('bdGrid').innerHTML = list.map(p => {
       let pill = '';
       if (work.live) {
-        if (p.mine) pill = `<span class="pill mine">Your group · ${p.mine}</span>`;
-        else if (p.agents) pill = `<span class="pill has">${p.agents} agent${p.agents === 1 ? '' : 's'}</span>`;
+        if (p.mine) pill = `<span class="pill mine">Your group's agent</span>`;
+        else if (p.agents) pill = `<span class="pill has">Covered</span>`;
         else pill = '<span class="pill need">Needs an agent</span>';
+        if (p.reserves) pill += `<span class="pill na">+${p.reserves} reserve${p.reserves === 1 ? '' : 's'}</span>`;
       }
-      return `<button type="button" class="pu${p.code === cur ? ' sel' : ''}" data-code="${esc(p.code)}"><b>${esc(tc(p.name))}</b><code>${esc(p.code || '')}</code>${pill}</button>`;
+      return `<button type="button" class="pu${p.code === cur ? ' sel' : ''}${work.live && p.agents ? ' covered' : ''}" data-code="${esc(p.code)}"><b>${esc(tc(p.name))}</b><code>${esc(p.code || '')}</code>${pill ? `<span class="pills">${pill}</span>` : ''}</button>`;
     }).join('');
   }
   document.querySelectorAll('#bdFilter button').forEach(b => b.addEventListener('click', () => {
@@ -562,7 +566,6 @@
   $('bdGrid').addEventListener('click', e => {
     const t = e.target.closest('.pu'); if (!t) return;
     $('agPU').value = t.dataset.code;
-    if ($('agRole').value !== 'Polling unit agent' && $('agRole').value !== 'Reserve / runner') $('agRole').value = 'Polling unit agent';
     onPuChange();
     $('agForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => $('agName').focus({ preventScroll: true }), 450);
@@ -574,27 +577,56 @@
     sel.innerHTML = '<option value="">' + (work.pus.length ? 'Select the polling unit' : 'No polling units listed for this ward') + '</option>';
     work.pus.forEach(p => {
       let tail = '';
-      if (work.live) tail = p.agents ? ` — ${p.agents} agent${p.agents === 1 ? '' : 's'}` : ' — needs an agent';
+      if (work.live) tail = p.agents ? ' — covered' : ' — needs an agent';
       const o = new Option(`${tc(p.name)} · ${p.code}${tail}`, p.code); o.dataset.name = p.name; sel.add(o);
     });
     if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
-    onRoleChange();
     onPuChange();
   }
-  function onRoleChange() {
-    const needPU = $('agRole').value === 'Polling unit agent' && work.pus.length > 0;
-    $('agPU').required = needPU;
-    $('agPULabel').textContent = needPU ? 'Polling unit *' : 'Polling unit (optional)';
+  // one agent per unit: a covered unit takes this person only as its reserve
+  let reserveFor = null;                                   // unit code the recruiter chose "reserve" for
+  const unitNo = c => { const m = String(c || '').match(/(\d+)\D*$/); return m ? Number(m[1]) : 0; };
+  function nearestEmpty(code) {
+    const here = unitNo(code), empty = work.pus.filter(x => x.code !== code && work.live && !x.agents);
+    empty.sort((a, b) => Math.abs(unitNo(a.code) - here) - Math.abs(unitNo(b.code) - here) || unitNo(a.code) - unitNo(b.code));
+    return empty[0] || null;
+  }
+  function takenUnit() { const p = work.pus.find(x => x.code === $('agPU').value); return p && work.live && p.agents > 0 ? p : null; }
+  function updateSubmit() {
+    const p = takenUnit(), btn = $('agSubmit');
+    if (btn.dataset.busy) return;
+    if (p && reserveFor !== p.code) { btn.textContent = 'Choose an option above'; btn.disabled = true; }
+    else { btn.textContent = p ? 'Add as reserve for this unit →' : 'Add this agent →'; btn.disabled = false; }
   }
   function onPuChange() {
     const code = $('agPU').value, p = work.pus.find(x => x.code === code);
+    if (reserveFor && reserveFor !== code) reserveFor = null;
     document.querySelectorAll('#bdGrid .pu').forEach(b => b.classList.toggle('sel', b.dataset.code === code));
-    const hint = $('agPuHint');
-    if (p && work.live && p.agents) hint.textContent = `This unit already has ${p.agents} agent${p.agents === 1 ? '' : 's'}. You can still add a reserve, but units with nobody come first.`;
-    else if (p && work.live) hint.textContent = '✓ Nobody covers this unit yet.';
-    else hint.textContent = 'Ideally the unit where they vote.';
+    const hint = $('agPuHint'), box = $('agTaken'), taken = takenUnit();
+    if (taken) {
+      const alt = nearestEmpty(code);
+      box.hidden = false;
+      box.classList.toggle('chosen', reserveFor === code);
+      $('agTakenTitle').textContent = reserveFor === code
+        ? `✓ They will be the reserve for ${tc(taken.name)}.`
+        : `${tc(taken.name)} already has an agent.`;
+      $('agTakenText').textContent = reserveFor === code
+        ? 'A reserve stands by in case the agent cannot make it. Or put them at an empty unit instead:'
+        : (alt ? 'Every unit needs one agent first. Put this person at the nearest unit nobody is covering, or add them as the reserve (back-up) for this unit.'
+               : 'Every unit in this ward is covered. Add this person as the reserve for this unit, or switch to another ward above.');
+      $('agUseEmpty').hidden = !alt;
+      if (alt) { $('agEmptyName').textContent = tc(alt.name); $('agUseEmpty').dataset.code = alt.code; }
+      $('agAsReserve').hidden = reserveFor === code;
+      hint.textContent = '';
+    } else {
+      box.hidden = true;
+      if (p && work.live) hint.textContent = '✓ Nobody covers this unit yet — this person will be its agent.';
+      else hint.textContent = 'Ideally the unit where they vote. Every agent here is a polling unit agent.';
+    }
+    updateSubmit();
   }
-  $('agRole').addEventListener('change', onRoleChange);
+  $('agUseEmpty').addEventListener('click', () => { $('agPU').value = $('agUseEmpty').dataset.code; reserveFor = null; onPuChange(); $('agPU').focus(); });
+  $('agAsReserve').addEventListener('click', () => { reserveFor = $('agPU').value; onPuChange(); });
   $('agPU').addEventListener('change', onPuChange);
   $('agName').addEventListener('input', () => { const n = $('agName').value.trim(); $('agConsentWho').textContent = n || 'This person'; });
 
@@ -647,8 +679,10 @@
   $('agForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target;
-    onRoleChange();
+    if (!work.pus.length) { msg('This ward has no polling units listed, so the agent can’t be placed here. Pick another ward above.', 'err'); return; }
     if (!f.checkValidity()) { f.reportValidity(); return; }
+    const taken = takenUnit();
+    if (taken && reserveFor !== taken.code) { onPuChange(); $('agTaken').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (!phoneOk($('agPhone').value)) { msg('Please enter the agent’s phone number with all its digits, e.g. 0803 123 4567.', 'err'); $('agPhone').focus(); return; }
     if ($('agWhatsApp').value.trim() && !phoneOk($('agWhatsApp').value)) { msg('The WhatsApp number looks incomplete — check it, or leave it empty.', 'err'); $('agWhatsApp').focus(); return; }
     if (!photo) {
@@ -663,19 +697,20 @@
       state: rec.state, lga: rec.lga, ward: work.ward,
       polling_unit: (pu.value && opt && opt.dataset.name) || null, delimitation: pu.value || null,
       group_name: group.value,
-      role: v('agRole'), registered_here: v('agRegHere') || null, experience: v('agExp') || null,
+      role: taken ? 'Reserve / runner' : 'Polling unit agent', registered_here: v('agRegHere') || null, experience: v('agExp') || null,
       has_smartphone: $('agPhoneOk').checked, consent: $('agConsent').checked,
       photo_path: null,
       signup_source: 'group_page', recruited_by_name: rec.name, recruited_by_phone: rec.phone
     };
-    const btn = $('agSubmit'), label = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Uploading the photo…'; msg('');
+    const btn = $('agSubmit');
+    const done = () => { delete btn.dataset.busy; updateSubmit(); };
+    btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'Uploading the photo…'; msg('');
     try {
       try { row.photo_path = await uploadPhoto(); }
       catch (pe) {
         console.error('[FixNaija group] photo', pe);
         msg(/bucket not found/i.test(pe.body || '') ? 'Photo uploads are being switched on — please try again in a little while.' : 'The photo did not upload. Please check your connection and try again.', 'err');
-        btn.disabled = false; btn.textContent = label; return;
+        done(); return;
       }
       btn.textContent = 'Saving…';
       const send = body => fetch(`${SUPABASE_URL}/rest/v1/pu_agents`, { method: 'POST', headers: { ...H, 'Prefer': 'return=minimal' }, body: JSON.stringify(body) });
@@ -688,16 +723,20 @@
         const { group_name, ...rest } = body; body = rest; r = await send(body);
       }
       if (r.ok) {
-        const where = row.polling_unit ? tc(row.polling_unit) : tc(row.ward) + ' ward';
+        const isReserve = row.role !== 'Polling unit agent';
+        const where = (row.polling_unit ? tc(row.polling_unit) : tc(row.ward) + ' ward');
         const list = store.get(LIST_KEY) || [];
-        list.unshift({ g: group.value, n: row.full_name, pu: where, r: row.role, t: Date.now() });
+        list.unshift({ g: group.value, n: row.full_name, pu: where, r: isReserve ? 'Reserve' : 'Polling unit agent', t: Date.now() });
         store.set(LIST_KEY, list.slice(0, 300));
         // count them straight away on the board
         const p = work.pus.find(x => x.code === row.delimitation);
-        if (p && work.live) { p.agents++; p.mine++; }
-        else if (!row.delimitation && work.live) { work.wardLevel = work.wardLevel || { agents: 0, mine: 0 }; work.wardLevel.agents++; work.wardLevel.mine++; }
+        if (p && work.live) { if (isReserve) p.reserves++; else { p.agents++; p.mine++; } }
+        reserveFor = null;
         renderBoard(); fillPuSelect();
-        if (stat) { stat.agents++; $('mAgents').textContent = G.fmt(stat.agents); }
+        if (stat) {
+          stat.agents++; $('mAgents').textContent = G.fmt(stat.agents);
+          if (!isReserve) { stat.pus_covered++; $('mPUs').textContent = G.fmt(stat.pus_covered); }
+        }
         // ready for the next person (same ward)
         ['agName', 'agPhone', 'agWhatsApp', 'agEmail'].forEach(id => $(id).value = '');
         ['agRegHere', 'agExp'].forEach(id => $(id).value = '');
@@ -705,22 +744,30 @@
         $('agPU').value = ''; onPuChange();
         clearPhoto();
         renderRecruits(); renderCard();
-        msg(`✓ ${row.full_name} is on the agent list for ${where}. A coordinator will contact them about training. Add the next agent below.`, 'ok');
-        toast(`✓ ${row.full_name} added — ${where}`);
+        msg(`✓ ${row.full_name} is ${isReserve ? 'the reserve' : 'the agent'} for ${where}. A coordinator will contact them about training. Add the next agent below.`, 'ok');
+        toast(`✓ ${row.full_name} — ${isReserve ? 'reserve' : 'agent'}, ${where}`);
         $('agForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
         setTimeout(loadStats, 1500);
-        btn.disabled = false; btn.textContent = label;
+        done();
         return;
       }
       const t = await r.text();
       if (/PHOTO_(REQUIRED|NOT_FOUND)/.test(t)) { if (photo) photo.path = null; msg('The photo did not reach us. Please press the button again to resend it.', 'err'); }
+      else if (t.includes('PU_TAKEN')) {
+        const p = work.pus.find(x => x.code === row.delimitation);
+        if (p) p.agents = Math.max(1, p.agents || 0);
+        renderBoard(); fillPuSelect();
+        msg('Someone has just signed up an agent for this unit. Choose the empty unit suggested above, or add this person as its reserve.', 'info');
+        $('agTaken').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      else if (t.includes('PU_REQUIRED')) msg('Please choose the polling unit this agent will cover.', 'err');
       else if (r.status === 409 && t.includes('DUPLICATE_PHONE')) msg('That phone number is already on the agent list — this person may have signed up already. Every agent needs their own phone number.', 'info');
       else if (/check constraint|violates/i.test(t)) { console.error('[FixNaija group]', r.status, t); msg('Some details don’t look right. Check the name (at least 2 letters) and the phone numbers, then try again.', 'err'); }
       else { console.error('[FixNaija group]', r.status, t); msg('Sorry, that did not go through. Please check your connection and try again.', 'err'); }
     } catch (x) {
       console.error('[FixNaija group]', x); msg('Sorry, that did not go through. Please check your connection and try again.', 'err');
     }
-    btn.disabled = false; btn.textContent = label;
+    done();
   });
 
   /* ---------- agents signed up on this phone ---------- */
