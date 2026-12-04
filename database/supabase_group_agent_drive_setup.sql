@@ -28,7 +28,9 @@
 --     consent), and only admins can read them.
 --
 --  ORDER: run this first, then push the website. (If the site goes live
---  first, the group pages show "being switched on" and save nothing.)
+--  first, the group pages still save agents, without the recruiter details,
+--  and show no counts until this has run.)
+--  RUN ON THE LIVE PROJECT: 4 December 2026.
 --  Safe to run more than once. Nothing in your existing data is changed.
 -- =====================================================================
 
