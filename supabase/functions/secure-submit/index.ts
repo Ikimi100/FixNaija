@@ -48,7 +48,7 @@ const TABLES: Record<string, TableRule> = {
     cols: [
       "full_name", "phone", "whatsapp", "email", "state", "lga", "ward", "polling_unit",
       "delimitation", "role", "registered_here", "experience", "has_smartphone", "consent",
-      "photo_path", "group_name",
+      "photo_path", "group_name", "signup_source", "recruited_by_name", "recruited_by_phone",
     ],
     fixed: { status: "new" },
   },

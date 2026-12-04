@@ -585,6 +585,15 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
 #agGroups{max-height:520px;overflow:auto}
 .ag-grp{max-width:220px;font-size:.82rem;line-height:1.35}
 .ag-grp.none{color:var(--muted)}
+.ag-via{margin-top:3px;font-size:.74rem;color:var(--muted)}
+.ag-via a{color:var(--green-dark)}
+#agRecruiters,#agPages{max-height:520px;overflow:auto}
+.rec-row td{vertical-align:middle}
+.gp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:11px 22px;border-bottom:1px solid var(--border);font-size:.86rem}
+.gp-row:last-child{border-bottom:none}
+.gp-row .nm{font-weight:600;overflow-wrap:anywhere}
+.gp-row .ct{font-size:.74rem;color:var(--muted)}
+.gp-row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #agents #agKpis{grid-template-columns:repeat(5,1fr)}
 @media(max-width:1100px){#agents #agKpis{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){#agents #agKpis{grid-template-columns:1fr 1fr}}
@@ -684,7 +693,7 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
             <a class="btn btn-ghost vol-link" href="#referrals" style="text-decoration:none;" title="Jump to coordinator referral links">Referrals</a>
             <a class="btn btn-ghost vol-link" href="#agents" style="text-decoration:none;" title="Jump to polling unit agents">Agents<span class="nav-count" id="agBadge" hidden></span></a>
             <a class="btn btn-ghost vol-link" href="#volunteers" style="text-decoration:none;" title="Jump to volunteer applications">Volunteers<span class="nav-count" id="volBadge" hidden></span></a>
-            <a class="btn btn-ghost" href="form-options.html" style="text-decoration:none;" title="Add or edit groups and other form choices">Form options</a>
+            <a class="btn btn-ghost" href="/form-options" style="text-decoration:none;" title="Add or edit groups and other form choices">Form options</a>
             <button class="btn btn-ghost" id="logoutBtn">Sign out</button>
         </div>
     </div>
@@ -998,7 +1007,7 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
             <div class="panel">
                 <div class="panel-head"><h2>Create a link</h2></div>
                 <div class="panel-body ref-pad">
-                    <p class="ref-how">The link looks like <code class="ref-code">fixnaijamovement.com.ng/register.html?ref=ada-482</code>. Send it to the coordinator; they share it on WhatsApp. People who open it (or any page with <code class="ref-code">?ref=</code>) and register within 30 days are counted for them.</p>
+                    <p class="ref-how">The link looks like <code class="ref-code">fixnaijamovement.com.ng/register?ref=ada-482</code>. Send it to the coordinator; they share it on WhatsApp. People who open it (or any page with <code class="ref-code">?ref=</code>) and register within 30 days are counted for them.</p>
                     <form class="ref-form" id="refForm" autocomplete="off">
                         <label>Coordinator name<input id="refName" required maxlength="120" placeholder="e.g. Ada Obi"></label>
                         <label>Phone (WhatsApp)<input id="refPhone" maxlength="32" placeholder="0803 000 0000"></label>
@@ -1052,6 +1061,16 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                 <div class="panel-head"><h2>Agents by group</h2><span class="filter-status" id="agGroupNote"></span></div>
                 <div class="panel-body"><ul class="break-list" id="agGroups"><li class="loading-note">Loading…</li></ul></div>
             </div>
+            <div class="dual-grid">
+                <div class="panel">
+                    <div class="panel-head"><h2>Group recruiters</h2><span class="filter-status" id="agRecNote"></span></div>
+                    <div class="panel-body"><div class="table-scroll" id="agRecruiters"><div class="loading-note">Loading…</div></div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h2>Group recruiting pages</h2><span class="filter-status">send each group its own link</span></div>
+                    <div class="panel-body"><div id="agPages"><div class="loading-note">Loading…</div></div></div>
+                </div>
+            </div>
             <div class="panel">
                 <div class="panel-head">
                     <h2>Agents <span class="filter-status" id="agCount"></span></h2>
@@ -1065,7 +1084,10 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                         <select id="agGroupFilter" aria-label="Filter by group" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff;max-width:220px">
                             <option value="">All groups</option>
                         </select>
-                        <input type="search" class="search-input" id="agSearch" placeholder="Search name, phone, group, ward, PU…">
+                        <select id="agSourceFilter" aria-label="Filter by how they signed up" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff">
+                            <option value="">All sign-ups</option><option value="self">Signed up themselves</option><option value="group_page">Signed up by a recruiter</option>
+                        </select>
+                        <input type="search" class="search-input" id="agSearch" placeholder="Search name, phone, group, recruiter, ward, PU…">
                         <button class="btn btn-cv" id="agCvBtn" title="Printable CVs with passport photos">Agent CVs (PDF)</button>
                         <button class="btn btn-gold" id="agExportBtn">Export CSV</button>
                     </div>
@@ -1165,6 +1187,7 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/fixnaija-photo.js"></script>
 <script src="assets/fixnaija-agent-cv.js"></script>
+<script src="assets/fixnaija-groups.js"></script>
 <script>
 
 // =====================================================================
@@ -2040,6 +2063,7 @@ async function loadData() {
     await groupsReady;
     populateFilterOptions();
     applyFilters();
+    if (allAgents.length) fxSafe(renderGroupPages);
 }
 
 $('refreshLink').addEventListener('click', e => { e.preventDefault(); loadData(); });
@@ -2613,6 +2637,8 @@ const TOTAL_PUS = 176846;
 // which group brought the agent (same list as register.html; needs database/supabase_agent_groups_setup.sql)
 const AG_NO_GROUP = '(No group recorded)';
 const agGroup = r => FX.val(r.group_name);
+// how they signed up: on protect-the-vote themselves, or by a group recruiter (needs database/supabase_group_agent_drive_setup.sql)
+const agSource = r => r.signup_source === 'group_page' ? 'group_page' : 'self';
 
 function fillAgentGroupFilter() {
     const sel = $('agGroupFilter'), picked = sel.value;
@@ -2668,13 +2694,15 @@ function filteredAgents() {
     const st = $('agStatusFilter').value;
     const ph = $('agPhotoFilter').value;
     const gp = $('agGroupFilter').value;
+    const src = $('agSourceFilter').value;
     return allAgents.filter(r => {
+        if (src && agSource(r) !== src) return false;
         if (st && (r.status || 'new') !== st) return false;
         if (ph === 'yes' && !r.photo_path) return false;
         if (ph === 'no' && r.photo_path) return false;
         if (gp && (gp === '__NONE__' ? agGroup(r) : agGroup(r) !== gp)) return false;
         if (q) {
-            const hay = [r.full_name, r.phone, r.whatsapp, r.email, r.state, r.lga, r.ward, r.polling_unit, r.delimitation, r.role, r.group_name].map(x => String(x || '').toLowerCase());
+            const hay = [r.full_name, r.phone, r.whatsapp, r.email, r.state, r.lga, r.ward, r.polling_unit, r.delimitation, r.role, r.group_name, r.recruited_by_name, r.recruited_by_phone].map(x => String(x || '').toLowerCase());
             if (!hay.some(x => x.includes(q))) return false;
         }
         return true;
@@ -2748,6 +2776,9 @@ function renderAgents() {
         ? `${groupsActive.size.toLocaleString()} of ${groupsAll.size.toLocaleString()} groups have brought agents · ${FX.pctS(viaGroup.length, rows.length)} came through a group`
         : '';
 
+    fxSafe(() => renderRecruiters(rows));
+    fxSafe(renderGroupPages);
+
     // table
     $('agCount').textContent = rows.length === all.length ? `${all.length.toLocaleString()} total` : `${rows.length.toLocaleString()} of ${all.length.toLocaleString()}`;
     const body = $('agTableBody');
@@ -2764,7 +2795,7 @@ function renderAgents() {
             ${photoCell}
             <td class="mono">${escapeHtml(d(r.created_at))}</td>
             <td><b>${escapeHtml(r.full_name || '')}</b></td>
-            <td class="ag-grp${agGroup(r) ? '' : ' none'}">${escapeHtml(agGroup(r) || '—')}</td>
+            <td class="ag-grp${agGroup(r) ? '' : ' none'}">${escapeHtml(agGroup(r) || '—')}${agSource(r) === 'group_page' ? `<div class="ag-via">via ${escapeHtml(r.recruited_by_name || 'a recruiter')}${r.recruited_by_phone ? ` · <a href="${waLink(r.recruited_by_phone) || '#'}" target="_blank" rel="noopener">${escapeHtml(r.recruited_by_phone)}</a>` : ''}</div>` : ''}</td>
             <td class="mono">${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="color:var(--green-dark)">${escapeHtml(r.whatsapp || r.phone)}</a>` : escapeHtml(r.phone || '')}</td>
             <td>${escapeHtml(pretty(r.lga || ''))}, ${escapeHtml(pretty(r.state || ''))}${r.ward ? `<br><span style="color:var(--muted)">${escapeHtml(pretty(r.ward))}</span>` : ''}</td>
             <td>${r.polling_unit ? escapeHtml(pretty(r.polling_unit)) + (r.delimitation ? `<br><span class="mono" style="color:var(--muted)">${escapeHtml(r.delimitation)}</span>` : '') : '—'}</td>
@@ -2775,6 +2806,56 @@ function renderAgents() {
     }).join('') + (rows.length > 500 ? `<tr><td colspan="10" class="empty-note">Showing the newest 500 — use search or Export CSV for the rest.</td></tr>` : '');
     fillAgentPhotos();
 }
+
+// ---------- group agent drive: recruiters + each group's page ----------
+function renderRecruiters(rows) {
+    const host = $('agRecruiters'); if (!host) return;
+    const map = new Map();
+    rows.filter(r => agSource(r) === 'group_page').forEach(r => {
+        const k = String(r.recruited_by_phone || '').replace(/\D/g, '').slice(-10) || 'name:' + String(r.recruited_by_name || '').toLowerCase().trim();
+        let e = map.get(k);
+        if (!e) { e = { name: r.recruited_by_name || '—', phone: r.recruited_by_phone || '', groups: new Set(), places: new Set(), pus: new Set(), n: 0, last: 0 }; map.set(k, e); }
+        e.n++;
+        if (r.group_name) e.groups.add(r.group_name);
+        if (r.delimitation) e.pus.add(r.delimitation);
+        if (r.lga || r.state) e.places.add([pretty(r.lga || ''), pretty(r.state || '')].filter(Boolean).join(', '));
+        const t = new Date(r.created_at).getTime(); if (t > e.last) e.last = t;
+    });
+    const list = [...map.values()].sort((a, b) => b.n - a.n || b.last - a.last);
+    const total = list.reduce((s, e) => s + e.n, 0);
+    $('agRecNote').textContent = list.length ? `${list.length.toLocaleString()} recruiter${list.length === 1 ? '' : 's'} · ${total.toLocaleString()} agents in this view` : '';
+    if (!list.length) {
+        host.innerHTML = '<div class="empty-note">No agents signed up by a group recruiter in this view yet. Send each group its page link (right) and ask members to recruit in their wards.</div>';
+        return;
+    }
+    const d = t => new Date(t).toLocaleDateString('en-NG', { day: '2-digit', month: 'short' });
+    host.innerHTML = `<table><thead><tr><th>#</th><th>Recruiter</th><th>Group · where</th><th>Agents</th><th>PUs</th><th>Last</th></tr></thead><tbody>` +
+        list.slice(0, 300).map((e, i) => {
+            const wa = waLink(e.phone);
+            return `<tr class="rec-row"><td class="mono">${i + 1}</td>
+                <td><b>${escapeHtml(e.name)}</b><div class="rep-secondary">${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="color:var(--green-dark)">${escapeHtml(e.phone)}</a>` : escapeHtml(e.phone)}</div></td>
+                <td class="ag-grp">${escapeHtml([...e.groups].join(', ') || '—')}<div class="ag-via">${escapeHtml([...e.places].slice(0, 3).join('; '))}${e.places.size > 3 ? ' …' : ''}</div></td>
+                <td class="mono ref-n">${e.n.toLocaleString()}</td><td class="mono">${e.pus.size.toLocaleString()}</td><td class="mono">${d(e.last)}</td></tr>`;
+        }).join('') + '</tbody></table>';
+}
+
+function renderGroupPages() {
+    const host = $('agPages'); if (!host || !window.FXGroups) return;
+    const members = new Map(), agents = new Map();
+    (typeof allRows !== 'undefined' ? allRows : []).forEach(r => { if (r.group_name) members.set(r.group_name, (members.get(r.group_name) || 0) + 1); });
+    allAgents.forEach(r => { if (r.group_name && (r.status || 'new') !== 'declined') agents.set(r.group_name, (agents.get(r.group_name) || 0) + 1); });
+    const groups = OFFICIAL_GROUPS.filter(g => g !== 'New Registration')
+        .sort((a, b) => (members.get(b) || 0) - (members.get(a) || 0) || a.localeCompare(b));
+    const url = g => FXGroups.SITE + (g ? FXGroups.path(g) : '/groups');
+    const waText = g => g
+        ? `Hello! *${g}* now has its own page for recruiting polling unit agents for Adebayo–Bugaje 2027. Anyone working for the group in their ward can sign up agents there — it shows which polling units still need someone:\n${url(g)}`
+        : `Every group in the FixNaija Movement now has its own page for recruiting polling unit agents. Find yours:\n${url('')}`;
+    const row = (g, label, sub) => `<div class="gp-row"><span><span class="nm">${escapeHtml(label)}</span><br><span class="ct">${sub}</span></span>
+        <span class="acts"><button type="button" class="ref-btn" data-copy-url="${escapeHtml(url(g))}">Copy link</button><a class="ref-btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText(g))}">WhatsApp</a><a class="ref-btn" target="_blank" rel="noopener" href="${escapeHtml(g ? FXGroups.path(g) : '/groups')}">Open</a></span></div>`;
+    host.innerHTML = row('', 'All groups (the hub page)', 'fixnaijamovement.com.ng/groups') +
+        groups.map(g => row(g, g, `${(members.get(g) || 0).toLocaleString()} member${members.get(g) === 1 ? '' : 's'} · ${(agents.get(g) || 0).toLocaleString()} agent${agents.get(g) === 1 ? '' : 's'} · /groups/${escapeHtml(FXGroups.slug(g))}`)).join('');
+}
+$('agPages').addEventListener('click', e => { const b = e.target.closest('[data-copy-url]'); if (b) refCopy(b.dataset.copyUrl, b); });
 
 // ---------- passport photos (private bucket "agent-photos") ----------
 const agPhotoUrls = new Map();          // path → { url, until }
@@ -2858,6 +2939,8 @@ function agentScopeText(rows) {
     if (ph.value) bits.push(ph.options[ph.selectedIndex].text.toLowerCase());
     const gp = $('agGroupFilter');
     if (gp.value) bits.push('group: ' + gp.options[gp.selectedIndex].text);
+    const sr = $('agSourceFilter');
+    if (sr.value) bits.push(sr.options[sr.selectedIndex].text.toLowerCase());
     if (q) bits.push('search “' + q + '”');
     const withPhoto = rows.filter(r => r.photo_path).length;
     return `${rows.length.toLocaleString()} agent${rows.length === 1 ? '' : 's'} in this view · ${withPhoto.toLocaleString()} with a photo` + (bits.length ? ' · ' + bits.join(' · ') : ' · all agents');
@@ -2896,9 +2979,10 @@ $('agSearch').addEventListener('input', renderAgents);
 $('agStatusFilter').addEventListener('change', renderAgents);
 $('agPhotoFilter').addEventListener('change', renderAgents);
 $('agGroupFilter').addEventListener('change', renderAgents);
+$('agSourceFilter').addEventListener('change', renderAgents);
 $('agTableBody').addEventListener('change', e => { const s = e.target.closest('.ag-status'); if (s) updateAgentStatus(s); });
 $('agExportBtn').addEventListener('click', () => downloadCsv('fixnaija-pu-agents',
-    ['created_at', 'status', 'full_name', 'phone', 'whatsapp', 'email', 'state', 'lga', 'ward', 'polling_unit', 'delimitation', 'role', 'group_name', 'registered_here', 'experience', 'has_smartphone', 'photo_path'], filteredAgents()));
+    ['created_at', 'status', 'full_name', 'phone', 'whatsapp', 'email', 'state', 'lga', 'ward', 'polling_unit', 'delimitation', 'role', 'group_name', 'signup_source', 'recruited_by_name', 'recruited_by_phone', 'registered_here', 'experience', 'has_smartphone', 'photo_path'], filteredAgents()));
 $('refreshLink').addEventListener('click', () => loadAgents());
 
 // =====================================================================
@@ -2972,7 +3056,7 @@ const SITE_URL = 'https://www.fixnaijamovement.com.ng';
 const REF_RE = /^[a-z0-9-]{3,24}$/;
 let refRows = [];
 let refCodeTouched = false;
-const refLink = code => `${SITE_URL}/register.html?ref=${encodeURIComponent(code)}`;
+const refLink = code => `${SITE_URL}/register?ref=${encodeURIComponent(code)}`;
 const refMissing = err => /(could not find|does not exist|schema cache)/i.test((err && err.message) || '');
 
 function refSlug(name) {

@@ -102,7 +102,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green);b
   <div class="topbar">
     <div class="brand">Fix<span>Naija</span> News Manager</div>
     <div class="right">
-      <a class="viewsite" href="index.html#news" target="_blank">View homepage ↗</a>
+      <a class="viewsite" href="/#news" target="_blank">View homepage ↗</a>
       <button class="btn btn-sm btn-gold" id="logoutBtn">Log out</button>
     </div>
   </div>
@@ -217,7 +217,7 @@ function renderPost(p){
       <button class="btn btn-sm btn-ghost" onclick="editPost('${p.id}')">Edit</button>
       <button class="btn btn-sm btn-ghost" onclick="toggle('${p.id}','featured',${!p.featured})">${p.featured?'Unfeature':'Feature'}</button>
       <button class="btn btn-sm btn-ghost" onclick="toggle('${p.id}','published',${!p.published})">${p.published?'Unpublish':'Publish'}</button>
-      <a class="btn btn-sm btn-ghost" href="news-article.html?slug=${encodeURIComponent(p.slug)}" target="_blank">Open ↗</a>
+      <a class="btn btn-sm btn-ghost" href="/news-article?slug=${encodeURIComponent(p.slug)}" target="_blank">Open ↗</a>
       <button class="btn btn-sm btn-danger" onclick="del('${p.id}','${esc(p.title).replace(/'/g,"\\'")}')">Delete</button>
     </div>
   </div>`;

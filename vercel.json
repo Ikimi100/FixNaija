@@ -1,9 +1,7 @@
 {
-  "redirects": [
-    {
-      "source": "/:page(blueprint|register|hausa|yoruba|igbo|pidgin|volunteer|events|protect-the-vote)",
-      "destination": "/:page.html",
-      "permanent": true
-    }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/groups/:slug", "destination": "/group" }
   ]
 }

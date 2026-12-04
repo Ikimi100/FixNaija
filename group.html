@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group Agent Drive · FixNaija Movement</title>
+<meta name="description" content="Recruit polling unit agents for your group in your own ward. See which polling units still need an agent and sign people up from your phone.">
+<meta name="theme-color" content="#00663a">
+<link rel="icon" type="image/png" href="/images/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FixNaija Movement">
+<meta property="og:title" content="Group Agent Drive — protect every polling unit in your ward">
+<meta property="og:description" content="Working for your group where you live? Sign up polling unit agents for your ward, and see which units still need someone.">
+<meta property="og:image" content="https://www.fixnaijamovement.com.ng/images/og-fixnaija-v2.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The New Nigeria Begins With Us — Prince Adewole Adebayo and Usman M. Bugaje, SDP 2027">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.fixnaijamovement.com.ng/images/og-fixnaija-v2.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fixnaija-menu.css">
+<link rel="stylesheet" href="/assets/fixnaija-theme.css">
+<link rel="stylesheet" href="/assets/fixnaija-inner.css">
+<link rel="stylesheet" href="/assets/fixnaija-groups.css">
+<script src="/assets/fixnaija-ref.js"></script>
+<!-- Visitor counts: Vercel Web Analytics (no cookies, no personal data) -->
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="fx-inner">
+
+<nav class="navbar" id="navbar">
+  <div class="nav-in">
+    <div class="brand-group">
+      <a class="brand" href="/">
+        <span class="badge"><img src="/images/logo.png" alt="FixNaija Movement logo" width="54" height="54"></span>
+        <span><span class="bn">FixNaija Movement</span><span class="bs">Adebayo · Bugaje · 2027</span></span>
+      </a>
+      <a class="brand-sdp" href="/#ticket" title="Social Democratic Party · Adebayo–Bugaje 2027"><img src="/images/sdp-logo-header.webp" alt="SDP — Social Democratic Party logo" width="64" height="50"></a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="/#movement">Our Movement</a></li>
+      <li><a href="/#ticket">The Ticket</a></li>
+      <li><a href="/blueprint">Blueprint</a></li>
+      <li><a href="/#answers">The Answers</a></li>
+      <li><a href="/find-lga">States</a></li>
+      <li><a href="/#news">News</a></li>
+      <li><a href="/events">Events</a></li>
+      <li class="nav-more"><button type="button" class="nav-more-btn active" aria-label="More pages">More<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <div class="nav-drop"><div class="nd-panel"><div class="nd-col"><span class="nd-h">The movement</span><a href="/about"><b>About us</b><small>Our story &amp; the pillars</small></a><a href="/leadership"><b>Leadership</b><small>Adebayo &amp; Bugaje</small></a><a href="/gallery"><b>Media gallery</b><small>Moments from the movement</small></a></div><div class="nd-col"><span class="nd-h">Take action</span><a href="/register"><b>Register</b><small>Join in about two minutes</small></a><a href="/volunteer"><b>Volunteer</b><small>Lend your skills</small></a><a href="/protect-the-vote"><b>Protect the vote</b><small>Be a polling unit agent</small></a><a href="/groups" class="here" aria-current="page"><b>Group agent drive</b><small>Recruit agents for your group</small></a><a href="/report-issue"><b>Report an issue</b><small>Flag a community problem</small></a></div><div class="nd-col"><span class="nd-h">Learn &amp; ask</span><a href="/civic-resource"><b>Civic Hub</b><small>Rights, PVC &amp; accountability</small></a><a href="/ask-fixnaija"><b>Ask FixNaija</b><small>Civic AI assistant</small></a></div><div class="nd-langs"><span class="nd-h">Read in your language</span><a href="/hausa" lang="ha">Hausa</a><a href="/yoruba" lang="yo">Yorùbá</a><a href="/igbo" lang="ig">Igbo</a><a href="/pidgin" lang="pcm">Pidgin</a></div></div></div>
+      </li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/register" class="btn btn-green btn-sm">Register →</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mm-head">
+    <a class="mm-brand" href="/"><img src="/images/logo.png" alt="FixNaija logo"><span><span class="mm-bn">FixNaija Movement</span><span class="mm-bs">People's Grassroots Network</span></span></a>
+    <button class="mm-close" id="menuClose" aria-label="Close menu">&times;</button>
+  </div>
+  <div class="mm-body">
+    <div class="mm-label">Navigate</div>
+    <a class="mm-item" href="/#home"><span class="mm-ico">🏠</span><span class="mm-text"><b>Home</b><small>Welcome to FixNaija</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/#ticket"><span class="mm-ico"><img src="/images/sdp-mark.png" alt=""></span><span class="mm-text"><b>The 2027 Ticket</b><small>Adebayo &amp; Bugaje · SDP</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/blueprint"><span class="mm-ico">✈️</span><span class="mm-text"><b>The Blueprint</b><small>Farewell to Poverty &amp; Insecurity</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/#answers"><span class="mm-ico">🛠️</span><span class="mm-text"><b>The Answers</b><small>9 deep problems · the repair plan</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/about"><span class="mm-ico">📖</span><span class="mm-text"><b>About</b><small>Our story &amp; the pillars</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/leadership"><span class="mm-ico">👤</span><span class="mm-text"><b>Leadership</b><small>Adebayo &amp; Bugaje</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/civic-resource"><span class="mm-ico">⚖️</span><span class="mm-text"><b>Civic Hub</b><small>Rights, PVC &amp; accountability</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/volunteer"><span class="mm-ico">🤝</span><span class="mm-text"><b>Volunteer</b><small>Lend your skills</small></span><span class="mm-arrow">›</span></a>
+    
+    <a class="mm-item" href="/protect-the-vote"><span class="mm-ico">🗳️</span><span class="mm-text"><b>Protect the Vote</b><small>Be a polling unit agent</small></span><span class="mm-arrow">›</span></a><a class="mm-item" href="/groups"><span class="mm-ico">👥</span><span class="mm-text"><b>Group Agent Drive</b><small>Recruit agents for your group</small></span><span class="mm-arrow">›</span></a><a class="mm-item" href="/events"><span class="mm-ico">📅</span><span class="mm-text"><b>Upcoming Events</b><small>Town halls &amp; trainings</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/gallery"><span class="mm-ico">🖼️</span><span class="mm-text"><b>Media Gallery</b><small>Moments from the movement</small></span><span class="mm-arrow">›</span></a><a class="mm-item" href="/#news"><span class="mm-ico">📰</span><span class="mm-text"><b>Latest News</b><small>Updates from the movement</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/find-lga"><span class="mm-ico">📍</span><span class="mm-text"><b>States &amp; LGAs</b><small>Find your community</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/ask-fixnaija"><span class="mm-ico">💬</span><span class="mm-text"><b>Ask FixNaija</b><small>Civic AI assistant</small></span><span class="mm-arrow">›</span></a>
+    <a class="mm-item" href="/report-issue"><span class="mm-ico">📢</span><span class="mm-text"><b>Report an Issue</b><small>Flag a community problem</small></span><span class="mm-arrow">›</span></a>
+    <div class="mm-cta">
+      <span class="badge">✨ Join the movement</span>
+      <h4>Be part of the repair work.</h4>
+      <p>Find your LGA and take your seat at the table.</p>
+      <a class="mm-cta-btn" href="/register">Register With FixNaija →</a>
+    </div>
+    <div class="mm-label">Read in your language</div>
+    <div class="mm-langs"><a href="/hausa" lang="ha">Hausa</a><a href="/yoruba" lang="yo">Yorùbá</a><a href="/igbo" lang="ig">Igbo</a><a href="/pidgin" lang="pcm">Pidgin</a></div>
+    <div class="mm-label">Follow FixNaija</div>
+    <div class="mm-social">
+      <a href="https://www.facebook.com/share/18KhK4YqTC/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.5-1.5h1.4V5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1V11H7.6v3H10v7h3.5z"/></svg></a>
+      <a href="https://www.instagram.com/fixnaijanowmovement?igsh=YXM1amNrbDB0c2k0" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c2.7 0 3.1 0 4.1.1 1.1 0 1.8.2 2.4.5.7.2 1.2.6 1.8 1.1.5.6.9 1.1 1.1 1.8.3.6.5 1.3.5 2.4.1 1 .1 1.4.1 4.1s0 3.1-.1 4.1c0 1.1-.2 1.8-.5 2.4-.2.7-.6 1.2-1.1 1.8-.6.5-1.1.9-1.8 1.1-.6.3-1.3.5-2.4.5-1 .1-1.4.1-4.1.1s-3.1 0-4.1-.1c-1.1 0-1.8-.2-2.4-.5-.7-.2-1.2-.6-1.8-1.1-.5-.6-.9-1.1-1.1-1.8-.3-.6-.5-1.3-.5-2.4C2 15.1 2 14.7 2 12s0-3.1.1-4.1c0-1.1.2-1.8.5-2.4.2-.7.6-1.2 1.1-1.8.6-.5 1.1-.9 1.8-1.1.6-.3 1.3-.5 2.4-.5C8.9 2 9.3 2 12 2z"/></svg></a>
+      <a href="https://x.com/fixnaijamvt?s=11" target="_blank" rel="noopener" aria-label="X (Twitter)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25H8.08l4.71 6.23 5.45-6.23z"/></svg></a>
+      <a href="https://www.tiktok.com/@fixnaijamovement_?_r=1&amp;_d=f37d5akghflk68&amp;sec_uid=MS4wLjABAAAAQZbfswMQx9jeljh-L_JWSyhzo6KHjpviu5oRN9k3KNKiXDedWv6SiayaPZyuWjqO&amp;share_author_id=7503211640499356727&amp;sharer_language=en&amp;source=h5_m&amp;u_code=ek8j069gee7hml&amp;item_author_type=1&amp;utm_source=whatsapp_business&amp;share_enter_from=&amp;tt_from=whatsapp_business&amp;enable_checksum=1&amp;utm_medium=ios&amp;share_link_id=C455361D-1C2E-4204-BE7E-2E8951BCC8A1&amp;user_id=7503211640499356727&amp;sec_user_id=MS4wLjABAAAAQZbfswMQx9jeljh-L_JWSyhzo6KHjpviu5oRN9k3KNKiXDedWv6SiayaPZyuWjqO&amp;utm_campaign=client_share&amp;panel_source_v2=qrcode_panel&amp;ug_btm=b8727,b0&amp;social_share_type=5&amp;share_app_id=1233" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .53.04.78.12V9.79a5.7 5.7 0 0 0-.78-.06 5.69 5.69 0 1 0 5.69 5.69V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.25-1.48z"/></svg></a>
+    </div>
+    <div class="mm-copy">© 2026 FixNaija Movement · One Nigeria. 774 Communities.</div>
+  </div>
+</div>
+
+
+<header class="phero">
+  <div class="wrap">
+    <span class="eyebrow"><span><a href="/groups" style="color:inherit;text-decoration:none">Group agent drive</a> · 16 January 2027</span></span>
+    <div class="gp-head"><span class="gp-mono" id="gpMono" aria-hidden="true">··</span><h1 id="gpName">Loading your group…</h1></div>
+    <span class="gp-rank" id="gpRank" hidden><i></i><span id="gpRankTxt"></span></span>
+    <p class="lede" id="gpLede">Working for your group where you live? Sign up polling unit agents for your own ward, and see which polling units still need someone.</p>
+    <div class="phero-cta" id="gpCta">
+      <a class="btn btn-primary" href="#recruit">Start recruiting →</a>
+      <a class="btn btn-ghost" id="gpShareTop" href="#" target="_blank" rel="noopener">Share in your group's WhatsApp</a>
+    </div>
+    <div class="metrics" id="gpMetrics">
+      <div class="metric"><div class="n" id="mMembers">—</div><div class="l">Members registered</div></div>
+      <div class="metric"><div class="n" id="mAgents">—</div><div class="l">Agents recruited</div></div>
+      <div class="metric"><div class="n" id="mPUs">—</div><div class="l">Polling units covered</div></div>
+      <div class="metric"><div class="n" id="mWards">—</div><div class="l">Wards reached</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- GROUP NOT FOUND -->
+<section class="block" id="gpMissing" hidden>
+  <div class="wrap">
+    <div class="gp-missing">
+      <span class="eyebrow">Group agent drive</span>
+      <h2>We couldn't find that group.</h2>
+      <p>The link may be old or mistyped. Find your group on the list — every group in the movement has its own page.</p>
+      <a class="btn btn-primary" href="/groups">See all groups →</a>
+    </div>
+  </div>
+</section>
+
+<!-- RECRUIT -->
+<section class="block light" id="recruit" hidden>
+  <div class="wrap gp-grid">
+    <aside class="gp-side">
+      <div class="rc-card" id="rcCard">
+        <span class="eyebrow">Recruiting for your group</span>
+        <h3 id="rcTitle">Start in your own ward</h3>
+        <p id="rcText">Tell us who you are and the ward you're working in. You'll see every polling unit there, and which ones still need an agent.</p>
+        <div id="rcBody"></div>
+      </div>
+      <div class="gp-check">
+        <h4>Recruiter's checklist</h4>
+        <ul>
+          <li>Ask first. Only sign up people who have agreed to be an agent.</li>
+          <li>Use the agent's own phone number — a coordinator will call them.</li>
+          <li>Aim for one agent at every polling unit, ideally someone who votes there, plus a reserve for the ward.</li>
+          <li>Take the passport photo against a plain, light wall, with the face filling the frame.</li>
+          <li>Tell them it is volunteer civic service, and that training comes before election day.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="gp-main">
+      <!-- step 1 · who and where -->
+      <form class="form-card gp-setup" id="rcForm" novalidate>
+        <div class="sub">Step 1 · About you, the recruiter</div>
+        <div class="frow">
+          <div class="field"><label for="rcName">Your full name *</label><input id="rcName" required minlength="2" maxlength="120" autocomplete="name" placeholder="Your full name"></div>
+          <div class="field"><label for="rcPhone">Your phone (WhatsApp) *</label><input id="rcPhone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+234 800 000 0000"></div>
+        </div>
+        <div class="sub">Where you are recruiting</div>
+        <div class="frow">
+          <div class="field"><label for="rcState">State *</label><select id="rcState" required><option value="">Select the state</option></select></div>
+          <div class="field"><label for="rcLGA">LGA *</label><select id="rcLGA" required disabled><option value="">Select the LGA</option></select><span class="loading-line" id="rcLgaLoading"><i></i> Loading LGAs…</span></div>
+        </div>
+        <div class="field one"><label for="rcWard">Your ward *</label><select id="rcWard" required disabled><option value="">Select the ward</option></select><span class="loading-line" id="rcWardLoading"><i></i> Loading wards…</span><span class="hint">You can switch to other wards in the same LGA later.</span></div>
+        <p class="hint" style="font-size:.8rem;color:var(--faint);margin:4px 0 0">Your name and number are saved with each agent you sign up, so coordinators know who brought them in. This phone remembers them for next time.</p>
+        <button class="gd-submit" type="submit" id="rcGo">Show my ward's polling units →</button>
+        <div class="gd-msg" id="rcMsg" role="status" aria-live="polite"></div>
+      </form>
+
+      <!-- steps 2 & 3 -->
+      <div class="gp-work" id="work" hidden>
+        <div class="board" id="board">
+          <div class="board-top">
+            <div><span class="eyebrow">Step 2 · Find the gaps</span><h3 id="bdTitle" style="margin-top:10px">Polling units</h3><p id="bdSub"></p></div>
+            <div class="field"><label for="wkWard">Ward</label><select id="wkWard"></select></div>
+          </div>
+          <div class="board-prog" id="bdProg" hidden><div class="tr"><i id="bdBar" style="width:0"></i></div><span id="bdProgTxt"></span></div>
+          <div class="board-filter" id="bdFilter" role="group" aria-label="Show polling units" hidden>
+            <button type="button" data-f="all" aria-pressed="true">All</button>
+            <button type="button" data-f="need" aria-pressed="false">Need an agent</button>
+            <button type="button" data-f="mine" aria-pressed="false">Your group's</button>
+          </div>
+          <div class="pu-grid" id="bdGrid"><div class="board-empty"><span class="spin"></span> Loading polling units…</div></div>
+          <p class="board-note" id="bdNote">Tap a polling unit to sign up an agent for it.</p>
+        </div>
+
+        <form class="form-card" id="agForm" data-guard="pu_agents" novalidate>
+          <div class="sub">Step 3 · Sign up an agent</div>
+          <div class="frow">
+            <div class="field"><label for="agName">Agent's full name *</label><input id="agName" required minlength="2" maxlength="120" autocomplete="off" placeholder="As on their voter's card"></div>
+            <div class="field"><label for="agPhone">Agent's phone number *</label><input id="agPhone" type="tel" required maxlength="30" autocomplete="off" placeholder="+234 800 000 0000"></div>
+          </div>
+          <div class="frow">
+            <div class="field"><label for="agWhatsApp">WhatsApp number <small>(if different)</small></label><input id="agWhatsApp" type="tel" maxlength="30" autocomplete="off" placeholder="+234 800 000 0000"></div>
+            <div class="field"><label for="agEmail">Email <small>(optional)</small></label><input id="agEmail" type="email" maxlength="160" autocomplete="off" placeholder="name@email.com"></div>
+          </div>
+
+          <div class="pv-photo" id="agPhotoBox">
+            <label class="pv-frame" for="agPhotoFile" title="Add the agent's passport photograph">
+              <svg viewBox="0 0 100 120" aria-hidden="true"><circle cx="50" cy="38" r="24" fill="currentColor"/><path d="M6 120c2-30 20-46 44-46s42 16 44 46z" fill="currentColor"/></svg>
+              <img id="agPhotoImg" alt="The agent's passport photograph" hidden>
+              <span class="need">Required</span>
+            </label>
+            <div class="pv-photo-txt">
+              <b>Agent's passport photograph *</b>
+              <p id="agPhotoHelp">INEC needs a recent passport photograph for every party agent. Plain, light background, whole face visible, no sunglasses.</p>
+              <div class="pv-photo-btns">
+                <label class="pv-pbtn main cam"><input type="file" id="agPhotoCam" accept="image/*" capture="environment" aria-describedby="agPhotoHelp"><span aria-hidden="true">📷</span> <span id="agCamTxt">Take a photo</span></label>
+                <label class="pv-pbtn"><input type="file" id="agPhotoFile" accept="image/*" aria-describedby="agPhotoHelp"><span aria-hidden="true">🖼️</span> <span id="agFileTxt">Upload a photo</span></label>
+              </div>
+              <span class="pv-photo-note" id="agPhotoNote" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="sub">Post</div>
+          <div class="frow">
+            <div class="field"><label for="agRole">Role *</label><select id="agRole" required>
+              <option>Polling unit agent</option>
+              <option>Ward collation agent</option>
+              <option>LGA collation agent</option>
+              <option>Reserve / runner</option>
+            </select></div>
+            <div class="field"><label for="agPU" id="agPULabel">Polling unit *</label><select id="agPU" required><option value="">Select the polling unit</option></select><span class="hint" id="agPuHint">Ideally the unit where they vote.</span></div>
+          </div>
+          <div class="frow">
+            <div class="field"><label for="agRegHere">Is this where they vote?</label><select id="agRegHere"><option value="">Choose</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
+            <div class="field"><label for="agExp">Agent before?</label><select id="agExp"><option value="">Choose</option><option>First time</option><option>Served before</option></select></div>
+          </div>
+          <label class="check"><input type="checkbox" id="agPhoneOk"><span>They have a smartphone for photos and messages on the day</span></label>
+          <label class="check"><input type="checkbox" id="agConsent" required><span><b id="agConsentWho">This person</b> has agreed to stand as a party agent for <b class="gpLabel">the group</b>, and for FixNaija Movement to store these details and photograph, pass them to the party and INEC for their nomination, and contact them by phone, WhatsApp or email about training and election-day duties. <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+          <button class="gd-submit" type="submit" id="agSubmit">Add this agent →</button>
+          <div class="gd-msg" id="agMsg" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="recruits" id="recruits" hidden>
+          <div class="recruits-top"><h4>Agents you've signed up on this phone</h4><button type="button" class="linkbtn" id="rlClear">Clear this list</button></div>
+          <ol id="rlList"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="gpFaq" hidden>
+  <div class="wrap reveal">
+    <div class="sec-head"><span class="eyebrow">Questions, answered</span><h2>Recruiting for your group</h2></div>
+    <div class="faq">
+      <details class="qa"><summary>Who can recruit on this page?</summary><div class="a">Anyone working for <b class="gpLabel">the group</b> in their own area. Your name and phone number are saved with each agent you sign up, so coordinators know who brought them in.</div></details>
+      <details class="qa"><summary>Does the person have to agree?</summary><div class="a">Yes. Only sign up people who have agreed to stand as a party agent and are happy for their details and photo to go to the party and INEC for their nomination. Use their own phone number.</div></details>
+      <details class="qa"><summary>A polling unit already has an agent. Can I add another?</summary><div class="a">Yes — a second person can stand by as a reserve. But first fill the units that have nobody: tap “Need an agent” above the list to see them.</div></details>
+      <details class="qa"><summary>Can I recruit in another ward?</summary><div class="a">Yes. Use the “Ward” box above the polling units to switch to any ward in your LGA. To work in a different LGA, press “Change details”.</div></details>
+      <details class="qa"><summary>What happens to the agents I sign up?</summary><div class="a">They join the agent list for your group and their polling unit. A coordinator contacts them on WhatsApp about training and their nomination. Their details are never shown on this website. See our <a href="/privacy">Privacy Policy</a>.</div></details>
+      <details class="qa"><summary>I want to be an agent myself</summary><div class="a">You can sign yourself up with this form too, or use the <a id="gpSelfLink" href="/protect-the-vote">Protect the vote</a> page.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- SHARE -->
+<section class="block" id="gpShareBlock" hidden>
+  <div class="wrap reveal">
+    <div class="cta-band">
+      <span class="eyebrow">Every member can recruit</span>
+      <h2>Share this page in <span class="gpLabel">your group</span>'s WhatsApp.</h2>
+      <p>The more members recruit in their own wards, the more polling units your group protects on 16 January 2027.</p>
+      <div class="share-row">
+        <a class="btn btn-gold" id="gpShare" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+        <button class="btn btn-ghost" type="button" id="gpCopy">Copy the link</button>
+        <a class="btn btn-ghost" href="/groups">All groups</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="wrap foot-in">
+    <div class="foot-top">
+      <a class="b" href="/"><img src="/images/logo.png" alt="FixNaija logo" width="44" height="44"><span><span class="bn">FixNaija Movement</span><span class="bs">Adebayo · Bugaje · 2027</span></span></a>
+      <div class="foot-links">
+        <a href="/">Home</a><a href="/about">About</a><a href="/leadership">Leadership</a><a href="/blueprint">Blueprint</a><a href="/civic-resource">Civic Hub</a><a href="/volunteer">Volunteer</a><a href="/events">Events</a><a href="/gallery">Gallery</a><a href="/ask-fixnaija">Ask FixNaija</a><a href="/register">Register</a><a href="/find-lga">Find your LGA</a><a href="/report-issue">Report an issue</a><a href="/protect-the-vote">Protect the vote</a><a href="/groups">Group agent drive</a><a href="mailto:fixnaijamovement@gmail.com">Contact</a>
+      </div>
+    </div>
+    <div class="foot-langs"><span>Read in:</span><a href="/hausa" lang="ha">Hausa</a><a href="/yoruba" lang="yo">Yorùbá</a><a href="/igbo" lang="ig">Igbo</a><a href="/pidgin" lang="pcm">Pidgin</a></div>
+    <div class="foot-bottom">
+      <span>© 2026 FixNaija Movement · One Nigeria. 774 Communities.</span>
+      <span><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/fixnaija-pages.js"></script>
+<script src="/assets/fixnaija-photo.js"></script>
+<script src="/assets/fixnaija-groups.js"></script>
+<script>
+/* ===== Group agent drive: one group's recruiter page ===== */
+(function () {
+  const G = window.FXGroups;
+  const SUPABASE_URL = G.SUPABASE_URL, SUPABASE_KEY = G.KEY, H = G.H;
+  const INEC_STATES = ['ABIA','ADAMAWA','AKWA IBOM','ANAMBRA','BAUCHI','BAYELSA','BENUE','BORNO','CROSS RIVER','DELTA','EBONYI','EDO','EKITI','ENUGU','FEDERAL CAPITAL TERRITORY','GOMBE','IMO','JIGAWA','KADUNA','KANO','KATSINA','KEBBI','KOGI','KWARA','LAGOS','NASARAWA','NIGER','OGUN','ONDO','OSUN','OYO','PLATEAU','RIVERS','SOKOTO','TARABA','YOBE','ZAMFARA'];
+  const $ = id => document.getElementById(id);
+  const tc = s => String(s).toLowerCase().replace(/(^|[\s\/\-\(])\w/g, c => c.toUpperCase());
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const digits = s => String(s || '').replace(/\D/g, '');
+  const phoneOk = s => { const n = digits(s).length; return n >= 10 && n <= 15; };
+  const REC_KEY = 'fx_recruiter', LIST_KEY = 'fx_recruits';
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  };
+
+  let group = null, stat = null, rec = store.get(REC_KEY), filter = 'all';
+  const work = { ward: null, pus: [], live: false, wardLevel: null };
+
+  /* ---------- lookups (same as protect-the-vote) ---------- */
+  const cache = {};
+  async function rpc(fn, params) {
+    const k = fn + JSON.stringify(params); if (cache[k]) return cache[k];
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(params) });
+    if (!r.ok) { const e = new Error(fn + ' ' + r.status); e.status = r.status; throw e; }
+    return (cache[k] = await r.json());
+  }
+
+  /* ---------- which group is this page for? ---------- */
+  const m = location.pathname.match(/^\/groups\/([^\/?#]+)/);
+  let want = (m && m[1]) || new URLSearchParams(location.search).get('g') || '';
+  try { want = decodeURIComponent(want); } catch (_) {}
+  const wantSlug = G.slug(want);
+
+  function initials(label) {
+    const w = String(label).split(/[\s\-–—()\/,]+/).filter(x => x && !/^(of|for|the|and|in|u|i|a)$/i.test(x));
+    return (w.slice(0, 2).map(x => /^\d+$/.test(x) ? x.slice(0, 3) : x[0]).join('') || '··').toUpperCase().slice(0, 3);
+  }
+  function shareText() {
+    return `*${group.label}* — help protect the vote in your ward on 16 January 2027.\n\nIf you work for our group where you live, sign up polling unit agents for your ward here (it shows which polling units still need someone):\n${G.SITE}${G.path(group.value)}`;
+  }
+
+  (async function boot() {
+    const list = await G.list();
+    group = wantSlug ? list.find(g => G.slug(g.value) === wantSlug || G.slug(g.label) === wantSlug) : null;
+    if (!group) {
+      $('gpName').textContent = 'Group not found';
+      $('gpMono').textContent = '?';
+      $('gpLede').textContent = 'Every group in the movement has its own page for recruiting polling unit agents.';
+      $('gpCta').hidden = true; $('gpMetrics').hidden = true;
+      $('gpMissing').hidden = false;
+      document.title = 'Group not found · FixNaija Movement';
+      return;
+    }
+    // canonical address for this group
+    const canon = G.path(group.value);
+    if (location.pathname !== canon) history.replaceState(null, '', canon + location.hash);
+    const link = document.createElement('link'); link.rel = 'canonical'; link.href = G.SITE + canon; document.head.appendChild(link);
+    document.title = `${group.label} — Group Agent Drive · FixNaija Movement`;
+    $('gpName').textContent = group.label;
+    $('gpMono').textContent = initials(group.label);
+    $('gpLede').textContent = `Working for ${group.label} where you live? Sign up polling unit agents for your own ward, and see which polling units still need someone.`;
+    document.querySelectorAll('.gpLabel').forEach(el => el.textContent = group.label);
+    const wa = 'https://wa.me/?text=' + encodeURIComponent(shareText());
+    $('gpShareTop').href = wa; $('gpShare').href = wa;
+    $('gpSelfLink').href = '/protect-the-vote?group=' + encodeURIComponent(group.value) + '#signup';
+    ['recruit', 'gpFaq', 'gpShareBlock'].forEach(id => $(id).hidden = false);
+    document.querySelectorAll('#gpFaq .reveal, #gpShareBlock .reveal').forEach(el => el.classList.add('in'));
+    loadStats();
+    initSetup();
+    renderRecruits();
+    if (rec && rec.state && rec.lga && rec.ward && rec.name && rec.phone) enterWork(false);
+    else showSetup();
+  })();
+
+  /* ---------- the group's numbers ---------- */
+  async function loadStats() {
+    const all = await G.stats();
+    if (!all) return;
+    const i = all.findIndex(r => r.group_name === group.value);
+    stat = i >= 0 ? all[i] : null;
+    if (!stat) return;
+    $('mMembers').textContent = G.fmt(stat.members);
+    $('mAgents').textContent = G.fmt(stat.agents);
+    $('mPUs').textContent = G.fmt(stat.pus_covered);
+    $('mWards').textContent = G.fmt(stat.wards_covered);
+    if (stat.members > 0) {
+      $('gpRankTxt').textContent = `#${i + 1} of ${all.length} groups by registered members`;
+      $('gpRank').hidden = false;
+    }
+  }
+
+  /* ---------- step 1: who and where ---------- */
+  function resetSel(sel, label) { sel.innerHTML = `<option value="">${label}</option>`; sel.disabled = true; }
+  async function fillLgas(state, pick) {
+    resetSel($('rcLGA'), 'Select the LGA'); resetSel($('rcWard'), 'Select the ward');
+    if (!state) return;
+    $('rcLgaLoading').classList.add('on');
+    try { (await rpc('get_lgas', { p_state: state })).forEach(r => $('rcLGA').add(new Option(tc(r.lga), r.lga))); $('rcLGA').disabled = false; if (pick) $('rcLGA').value = pick; }
+    catch (_) { resetSel($('rcLGA'), 'Could not load LGAs — try again'); }
+    $('rcLgaLoading').classList.remove('on');
+  }
+  async function fillWards(state, lga, pick) {
+    resetSel($('rcWard'), 'Select the ward');
+    if (!lga) return;
+    $('rcWardLoading').classList.add('on');
+    try { (await rpc('get_wards', { p_state: state, p_lga: lga })).forEach(r => $('rcWard').add(new Option(tc(r.ward), r.ward))); $('rcWard').disabled = false; if (pick) $('rcWard').value = pick; }
+    catch (_) { resetSel($('rcWard'), 'Could not load wards — try again'); }
+    $('rcWardLoading').classList.remove('on');
+  }
+  function initSetup() {
+    INEC_STATES.forEach(s => $('rcState').add(new Option(tc(s), s)));
+    $('rcState').addEventListener('change', e => fillLgas(e.target.value));
+    $('rcLGA').addEventListener('change', e => fillWards($('rcState').value, e.target.value));
+    $('rcForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target;
+      if (!f.checkValidity()) { f.reportValidity(); return; }
+      if (!phoneOk($('rcPhone').value)) { rcMsg('Please enter your phone number with all its digits, e.g. 0803 123 4567.', 'err'); $('rcPhone').focus(); return; }
+      rec = { name: $('rcName').value.trim().replace(/\s+/g, ' '), phone: $('rcPhone').value.trim(), state: $('rcState').value, lga: $('rcLGA').value, ward: $('rcWard').value };
+      store.set(REC_KEY, rec);
+      enterWork(true);
+    });
+  }
+  function rcMsg(text, kind) { const m = $('rcMsg'); m.textContent = text; m.className = 'gd-msg ' + (kind || ''); }
+  async function showSetup() {
+    $('rcForm').hidden = false; $('work').hidden = true; rcMsg('');
+    renderCard();
+    if (rec) {
+      $('rcName').value = rec.name || ''; $('rcPhone').value = rec.phone || '';
+      if (rec.state) { $('rcState').value = rec.state; await fillLgas(rec.state, rec.lga); if (rec.lga) await fillWards(rec.state, rec.lga, rec.ward); }
+    }
+  }
+
+  /* ---------- the recruiter card ---------- */
+  function myRecruits() { return (store.get(LIST_KEY) || []).filter(x => x && x.g === group.value); }
+  function renderCard() {
+    const ready = rec && !$('work').hidden;
+    if (!ready) {
+      $('rcTitle').textContent = 'Start in your own ward';
+      $('rcText').textContent = `Tell us who you are and the ward you're working in for ${group.label}. You'll see every polling unit there, and which ones still need an agent.`;
+      $('rcBody').innerHTML = '';
+      return;
+    }
+    const n = myRecruits().length;
+    $('rcTitle').textContent = rec.name;
+    $('rcText').textContent = `Recruiting for ${group.label} · ${rec.phone}`;
+    $('rcBody').innerHTML = `
+      <div class="rc-where"><small>Recruiting in</small><span>${esc(tc(work.ward || rec.ward))} ward</span><span>${esc(tc(rec.lga))}, ${esc(tc(rec.state))}</span></div>
+      <div class="rc-tally"><b>${n.toLocaleString('en-NG')}</b><span>agent${n === 1 ? '' : 's'} signed up on this phone</span></div>
+      <div class="rc-actions"><button type="button" class="rc-btn" id="rcChange">Change details</button><a class="rc-btn solid" href="${'https://wa.me/?text=' + encodeURIComponent(shareText())}" target="_blank" rel="noopener">Share this page</a></div>`;
+    $('rcChange').addEventListener('click', () => { showSetup(); $('rcForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  }
+
+  /* ---------- step 2: the ward board ---------- */
+  async function enterWork(scroll) {
+    $('rcForm').hidden = true; $('work').hidden = false;
+    work.ward = rec.workWard || rec.ward;
+    renderCard();
+    const sel = $('wkWard');
+    sel.innerHTML = `<option value="${esc(work.ward)}">${esc(tc(work.ward))}</option>`;
+    sel.value = work.ward;
+    loadBoard();
+    if (scroll) $('board').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try {
+      const wards = await rpc('get_wards', { p_state: rec.state, p_lga: rec.lga });
+      sel.innerHTML = '';
+      wards.forEach(r => sel.add(new Option(tc(r.ward) + (r.ward === rec.ward ? ' (your ward)' : ''), r.ward)));
+      if (![...sel.options].some(o => o.value === work.ward)) sel.add(new Option(tc(work.ward), work.ward), 0);
+      sel.value = work.ward;
+    } catch (_) { /* keep the single ward */ }
+  }
+  $('wkWard').addEventListener('change', e => {
+    work.ward = e.target.value;
+    rec.workWard = work.ward; store.set(REC_KEY, rec);
+    renderCard(); loadBoard();
+  });
+
+  async function loadBoard() {
+    const ward = work.ward;
+    $('bdTitle').textContent = `Polling units in ${tc(ward)}`;
+    $('bdSub').textContent = `${tc(rec.lga)}, ${tc(rec.state)}`;
+    $('bdGrid').innerHTML = '<div class="board-empty"><span class="spin"></span> Loading polling units…</div>';
+    $('bdProg').hidden = true; $('bdFilter').hidden = true;
+    work.pus = []; work.wardLevel = null;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ward_agent_coverage`, { method: 'POST', headers: H, body: JSON.stringify({ p_state: rec.state, p_lga: rec.lga, p_ward: ward, p_group: group.value }) });
+      if (!r.ok) throw new Error('coverage ' + r.status);
+      const rows = await r.json();
+      if (ward !== work.ward) return;                       // the ward changed while loading
+      work.live = true;
+      work.pus = rows.filter(x => x.polling_unit).map(x => ({ name: x.polling_unit, code: x.delimitation, agents: Number(x.agents) || 0, mine: Number(x.group_agents) || 0 }));
+      const wl = rows.find(x => !x.polling_unit);
+      work.wardLevel = wl ? { agents: Number(wl.agents) || 0, mine: Number(wl.group_agents) || 0 } : null;
+    } catch (err) {
+      console.warn('[FixNaija group] live coverage not available, listing polling units only:', err);
+      work.live = false;
+      try {
+        const q = new URLSearchParams({ state: `eq.${rec.state}`, lga: `eq.${rec.lga}`, ward: `eq.${ward}`, select: 'polling_unit,delimitation', order: 'delimitation.asc' });
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/polling_units?${q}`, { headers: H });
+        if (!r.ok) throw new Error('pu ' + r.status);
+        if (ward !== work.ward) return;
+        work.pus = (await r.json()).map(x => ({ name: x.polling_unit, code: x.delimitation, agents: null, mine: null }));
+      } catch (e2) {
+        $('bdGrid').innerHTML = '<div class="board-empty">Could not load the polling units. Check your connection, then pick the ward again.</div>';
+        fillPuSelect();
+        return;
+      }
+    }
+    renderBoard(); fillPuSelect();
+  }
+
+  function renderBoard() {
+    const pus = work.pus, total = pus.length;
+    if (!total) {
+      $('bdGrid').innerHTML = '<div class="board-empty">We don\'t have a list of polling units for this ward yet. You can still sign up ward collation agents and runners below.</div>';
+      $('bdNote').textContent = '';
+      return;
+    }
+    if (work.live) {
+      const covered = pus.filter(p => p.agents > 0).length, mine = pus.filter(p => p.mine > 0).length;
+      const pct = covered / total * 100;
+      $('bdBar').style.width = Math.max(covered ? 2 : 0, pct).toFixed(1) + '%';
+      $('bdProgTxt').innerHTML = `<b>${covered}</b> of <b>${total}</b> have an agent` + (mine ? ` · <b>${mine}</b> from your group` : '');
+      $('bdProg').hidden = false;
+      const need = total - covered;
+      const btn = f => document.querySelector(`#bdFilter button[data-f="${f}"]`);
+      btn('all').textContent = `All (${total})`;
+      btn('need').textContent = `Need an agent (${need})`;
+      btn('mine').textContent = `Your group's (${mine})`;
+      $('bdFilter').hidden = false;
+      const wl = work.wardLevel;
+      $('bdNote').textContent = 'Tap a polling unit to sign up an agent for it.' + (wl && wl.agents ? ` This ward also has ${wl.agents} ward-level agent${wl.agents === 1 ? '' : 's'} (collation agents and runners)${wl.mine ? `, ${wl.mine} from your group` : ''}.` : '');
+    } else {
+      $('bdNote').textContent = 'Tap a polling unit to sign up an agent for it. Live counts of which units already have agents will show here soon.';
+    }
+    const cur = $('agPU').value;
+    let list = pus;
+    if (work.live && filter === 'need') list = pus.filter(p => !p.agents);
+    if (work.live && filter === 'mine') list = pus.filter(p => p.mine > 0);
+    if (!list.length) {
+      $('bdGrid').innerHTML = `<div class="board-empty">${filter === 'need' ? 'Every polling unit in this ward has an agent. 🎉 Add reserves, or switch to another ward.' : 'Your group has no agents in this ward yet — tap “All” and pick a unit.'}</div>`;
+      return;
+    }
+    $('bdGrid').innerHTML = list.map(p => {
+      let pill = '';
+      if (work.live) {
+        if (p.mine) pill = `<span class="pill mine">Your group · ${p.mine}</span>`;
+        else if (p.agents) pill = `<span class="pill has">${p.agents} agent${p.agents === 1 ? '' : 's'}</span>`;
+        else pill = '<span class="pill need">Needs an agent</span>';
+      }
+      return `<button type="button" class="pu${p.code === cur ? ' sel' : ''}" data-code="${esc(p.code)}"><b>${esc(tc(p.name))}</b><code>${esc(p.code || '')}</code>${pill}</button>`;
+    }).join('');
+  }
+  document.querySelectorAll('#bdFilter button').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('#bdFilter button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderBoard();
+  }));
+  $('bdGrid').addEventListener('click', e => {
+    const t = e.target.closest('.pu'); if (!t) return;
+    $('agPU').value = t.dataset.code;
+    if ($('agRole').value !== 'Polling unit agent' && $('agRole').value !== 'Reserve / runner') $('agRole').value = 'Polling unit agent';
+    onPuChange();
+    $('agForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => $('agName').focus({ preventScroll: true }), 450);
+  });
+
+  /* ---------- step 3: the agent form ---------- */
+  function fillPuSelect() {
+    const sel = $('agPU'), cur = sel.value;
+    sel.innerHTML = '<option value="">' + (work.pus.length ? 'Select the polling unit' : 'No polling units listed for this ward') + '</option>';
+    work.pus.forEach(p => {
+      let tail = '';
+      if (work.live) tail = p.agents ? ` — ${p.agents} agent${p.agents === 1 ? '' : 's'}` : ' — needs an agent';
+      const o = new Option(`${tc(p.name)} · ${p.code}${tail}`, p.code); o.dataset.name = p.name; sel.add(o);
+    });
+    if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+    onRoleChange();
+    onPuChange();
+  }
+  function onRoleChange() {
+    const needPU = $('agRole').value === 'Polling unit agent' && work.pus.length > 0;
+    $('agPU').required = needPU;
+    $('agPULabel').textContent = needPU ? 'Polling unit *' : 'Polling unit (optional)';
+  }
+  function onPuChange() {
+    const code = $('agPU').value, p = work.pus.find(x => x.code === code);
+    document.querySelectorAll('#bdGrid .pu').forEach(b => b.classList.toggle('sel', b.dataset.code === code));
+    const hint = $('agPuHint');
+    if (p && work.live && p.agents) hint.textContent = `This unit already has ${p.agents} agent${p.agents === 1 ? '' : 's'}. You can still add a reserve, but units with nobody come first.`;
+    else if (p && work.live) hint.textContent = '✓ Nobody covers this unit yet.';
+    else hint.textContent = 'Ideally the unit where they vote.';
+  }
+  $('agRole').addEventListener('change', onRoleChange);
+  $('agPU').addEventListener('change', onPuChange);
+  $('agName').addEventListener('input', () => { const n = $('agName').value.trim(); $('agConsentWho').textContent = n || 'This person'; });
+
+  /* passport photograph: shaped + compressed in the browser, uploaded on submit */
+  let photo = null;
+  const box = $('agPhotoBox');
+  function photoNote(text, kind) { $('agPhotoNote').textContent = text || ''; box.classList.toggle('err', kind === 'err'); box.classList.toggle('ok', kind === 'ok'); }
+  function clearPhoto() {
+    if (photo && photo.url) URL.revokeObjectURL(photo.url);
+    photo = null; $('agPhotoImg').hidden = true; $('agPhotoImg').removeAttribute('src');
+    $('agCamTxt').textContent = 'Take a photo'; $('agFileTxt').textContent = 'Upload a photo'; photoNote('');
+  }
+  async function takePhoto(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    photoNote('Preparing the photo…');
+    try {
+      const p = await window.FXPhoto.prepare(file);
+      if (photo && photo.url) URL.revokeObjectURL(photo.url);
+      photo = p;
+      const img = $('agPhotoImg'); img.src = p.url; img.hidden = false;
+      $('agCamTxt').textContent = 'Retake'; $('agFileTxt').textContent = 'Use another';
+      photoNote('✓ Photo added — check the face is clear.', 'ok');
+    } catch (err) {
+      const why = { TYPE: 'That file is not a photo. Please choose a picture (JPG or PNG).', BIG: 'That file is too large. Please choose a smaller photo.', SMALL: 'That photo is too small. Please take a clearer one.' }[err && err.code]
+        || 'We could not open that photo. Please take a new one, or choose a JPG or PNG.';
+      photoNote(why + (photo ? ' (The earlier photo is still saved.)' : ''), 'err');
+    }
+  }
+  $('agPhotoCam').addEventListener('change', e => takePhoto(e.target));
+  $('agPhotoFile').addEventListener('change', e => takePhoto(e.target));
+  async function uploadPhoto() {
+    if (photo.path) return photo.path;
+    const path = window.FXPhoto.newPath();
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${window.FXPhoto.BUCKET}/${path}`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' },
+      body: photo.blob
+    });
+    if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('photo ' + r.status + ' ' + t); e.status = r.status; e.body = t; throw e; }
+    photo.path = path;
+    return path;
+  }
+
+  function msg(text, kind) { const m = $('agMsg'); m.textContent = text; m.className = 'gd-msg ' + (kind || ''); }
+  let toastT;
+  function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4200); }
+
+  $('agForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    onRoleChange();
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    if (!phoneOk($('agPhone').value)) { msg('Please enter the agent’s phone number with all its digits, e.g. 0803 123 4567.', 'err'); $('agPhone').focus(); return; }
+    if ($('agWhatsApp').value.trim() && !phoneOk($('agWhatsApp').value)) { msg('The WhatsApp number looks incomplete — check it, or leave it empty.', 'err'); $('agWhatsApp').focus(); return; }
+    if (!photo) {
+      photoNote('Please add the agent’s passport photograph — INEC needs it for every agent.', 'err');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const v = id => $(id).value.trim();
+    const pu = $('agPU'), opt = pu.options[pu.selectedIndex];
+    const row = {
+      full_name: v('agName').replace(/\s+/g, ' '), phone: v('agPhone'), whatsapp: v('agWhatsApp') || null, email: v('agEmail') || null,
+      state: rec.state, lga: rec.lga, ward: work.ward,
+      polling_unit: (pu.value && opt && opt.dataset.name) || null, delimitation: pu.value || null,
+      group_name: group.value,
+      role: v('agRole'), registered_here: v('agRegHere') || null, experience: v('agExp') || null,
+      has_smartphone: $('agPhoneOk').checked, consent: $('agConsent').checked,
+      photo_path: null,
+      signup_source: 'group_page', recruited_by_name: rec.name, recruited_by_phone: rec.phone
+    };
+    const btn = $('agSubmit'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Uploading the photo…'; msg('');
+    try {
+      try { row.photo_path = await uploadPhoto(); }
+      catch (pe) {
+        console.error('[FixNaija group] photo', pe);
+        msg(/bucket not found/i.test(pe.body || '') ? 'Photo uploads are being switched on — please try again in a little while.' : 'The photo did not upload. Please check your connection and try again.', 'err');
+        btn.disabled = false; btn.textContent = label; return;
+      }
+      btn.textContent = 'Saving…';
+      const send = body => fetch(`${SUPABASE_URL}/rest/v1/pu_agents`, { method: 'POST', headers: { ...H, 'Prefer': 'return=minimal' }, body: JSON.stringify(body) });
+      let body = row, r = await send(body);
+      // database not updated yet: still save the agent, with what it can take
+      if (r.status === 400 && /signup_source|recruited_by/.test(await r.clone().text())) {
+        const { signup_source, recruited_by_name, recruited_by_phone, ...rest } = body; body = rest; r = await send(body);
+      }
+      if (r.status === 400 && /group_name/.test(await r.clone().text())) {
+        const { group_name, ...rest } = body; body = rest; r = await send(body);
+      }
+      if (r.ok) {
+        const where = row.polling_unit ? tc(row.polling_unit) : tc(row.ward) + ' ward';
+        const list = store.get(LIST_KEY) || [];
+        list.unshift({ g: group.value, n: row.full_name, pu: where, r: row.role, t: Date.now() });
+        store.set(LIST_KEY, list.slice(0, 300));
+        // count them straight away on the board
+        const p = work.pus.find(x => x.code === row.delimitation);
+        if (p && work.live) { p.agents++; p.mine++; }
+        else if (!row.delimitation && work.live) { work.wardLevel = work.wardLevel || { agents: 0, mine: 0 }; work.wardLevel.agents++; work.wardLevel.mine++; }
+        renderBoard(); fillPuSelect();
+        if (stat) { stat.agents++; $('mAgents').textContent = G.fmt(stat.agents); }
+        // ready for the next person (same ward)
+        ['agName', 'agPhone', 'agWhatsApp', 'agEmail'].forEach(id => $(id).value = '');
+        ['agRegHere', 'agExp'].forEach(id => $(id).value = '');
+        $('agPhoneOk').checked = false; $('agConsent').checked = false; $('agConsentWho').textContent = 'This person';
+        $('agPU').value = ''; onPuChange();
+        clearPhoto();
+        renderRecruits(); renderCard();
+        msg(`✓ ${row.full_name} is on the agent list for ${where}. A coordinator will contact them about training. Add the next agent below.`, 'ok');
+        toast(`✓ ${row.full_name} added — ${where}`);
+        $('agForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(loadStats, 1500);
+        btn.disabled = false; btn.textContent = label;
+        return;
+      }
+      const t = await r.text();
+      if (/PHOTO_(REQUIRED|NOT_FOUND)/.test(t)) { if (photo) photo.path = null; msg('The photo did not reach us. Please press the button again to resend it.', 'err'); }
+      else if (r.status === 409 && t.includes('DUPLICATE_PHONE')) msg('That phone number is already on the agent list — this person may have signed up already. Every agent needs their own phone number.', 'info');
+      else if (/check constraint|violates/i.test(t)) { console.error('[FixNaija group]', r.status, t); msg('Some details don’t look right. Check the name (at least 2 letters) and the phone numbers, then try again.', 'err'); }
+      else { console.error('[FixNaija group]', r.status, t); msg('Sorry, that did not go through. Please check your connection and try again.', 'err'); }
+    } catch (x) {
+      console.error('[FixNaija group]', x); msg('Sorry, that did not go through. Please check your connection and try again.', 'err');
+    }
+    btn.disabled = false; btn.textContent = label;
+  });
+
+  /* ---------- agents signed up on this phone ---------- */
+  function renderRecruits() {
+    const mine = myRecruits();
+    $('recruits').hidden = !mine.length;
+    const when = t => new Date(t).toLocaleString('en-NG', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    $('rlList').innerHTML = mine.map((x, i) => `<li><span class="n">${mine.length - i}</span><span><b>${esc(x.n)}</b><small>${esc(x.r || '')} · ${esc(x.pu || '')}</small></span><time>${esc(when(x.t))}</time></li>`).join('');
+  }
+  let clearArmed = null;
+  $('rlClear').addEventListener('click', () => {
+    const b = $('rlClear');
+    if (!clearArmed) {                                       // first tap: ask to tap again
+      b.textContent = 'Tap again to clear (agents stay signed up)';
+      clearArmed = setTimeout(() => { clearArmed = null; b.textContent = 'Clear this list'; }, 4000);
+      return;
+    }
+    clearTimeout(clearArmed); clearArmed = null; b.textContent = 'Clear this list';
+    store.set(LIST_KEY, (store.get(LIST_KEY) || []).filter(x => x && x.g !== group.value));
+    renderRecruits(); renderCard();
+  });
+
+  /* ---------- share ---------- */
+  $('gpCopy').addEventListener('click', async () => {
+    const url = G.SITE + G.path(group.value);
+    try { await navigator.clipboard.writeText(url); }
+    catch (_) { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); }
+    const b = $('gpCopy'), o = b.textContent; b.textContent = 'Link copied ✓'; setTimeout(() => b.textContent = o, 1800);
+  });
+})();
+</script>
+<script src="/assets/fixnaija-guard.js" defer></script>
+</body>
+</html>
