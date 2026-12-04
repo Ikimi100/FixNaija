@@ -589,11 +589,18 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
 .ag-via a{color:var(--green-dark)}
 #agRecruiters,#agPages{max-height:520px;overflow:auto}
 .rec-row td{vertical-align:middle}
-.gp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:11px 22px;border-bottom:1px solid var(--border);font-size:.86rem}
+.gp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:11px 22px;border-bottom:1px solid var(--border);font-size:.86rem}
 .gp-row:last-child{border-bottom:none}
-.gp-row .nm{font-weight:600;overflow-wrap:anywhere}
-.gp-row .ct{font-size:.74rem;color:var(--muted)}
-.gp-row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.gp-row>span:first-child{flex:1 1 220px;min-width:0}
+.gp-row .nm{font-weight:600;overflow-wrap:break-word;word-break:normal}
+.gp-row .ct{font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
+.gp-row .acts{display:flex;gap:6px;flex-wrap:wrap;flex:0 0 auto}
+@media(max-width:700px){
+  .gp-row{flex-direction:column;align-items:stretch;padding:12px 16px}
+  .gp-row>span:first-child{flex:none}
+  .gp-row .acts{justify-content:flex-start}
+  #agRecruiters td,#agRecruiters th{padding-left:10px;padding-right:10px}
+}
 #agents #agKpis{grid-template-columns:repeat(5,1fr)}
 @media(max-width:1100px){#agents #agKpis{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){#agents #agKpis{grid-template-columns:1fr 1fr}}
@@ -2825,7 +2832,7 @@ function renderRecruiters(rows) {
     const total = list.reduce((s, e) => s + e.n, 0);
     $('agRecNote').textContent = list.length ? `${list.length.toLocaleString()} recruiter${list.length === 1 ? '' : 's'} · ${total.toLocaleString()} agents in this view` : '';
     if (!list.length) {
-        host.innerHTML = '<div class="empty-note">No agents signed up by a group recruiter in this view yet. Send each group its page link (right) and ask members to recruit in their wards.</div>';
+        host.innerHTML = '<div class="empty-note">No agents signed up by a group recruiter in this view yet. Send each group its page link from “Group recruiting pages” and ask members to recruit in their wards.</div>';
         return;
     }
     const d = t => new Date(t).toLocaleDateString('en-NG', { day: '2-digit', month: 'short' });
