@@ -599,6 +599,18 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
 .mv-hint.warn{color:#9a5b00}
 .ag-via a{color:var(--green-dark)}
 #agRecruiters,#agPages{max-height:520px;overflow:auto}
+#agLinkTable{max-height:560px;overflow:auto}
+#agLinkTable thead th{position:sticky;top:0;z-index:1}
+#agLinkTable td.num,#agLinkTable th.num{text-align:right;font-variant-numeric:tabular-nums}
+#agLinkTable tr.gl-row{cursor:pointer}
+#agLinkTable tr.gl-row:hover td{background:#f0f7f4}
+#agLinkTable tr.gl-zero td{color:var(--muted)}
+#agLinkTable tr.gl-total td{font-weight:800;background:#f7f6f2;border-top:2px solid var(--border)}
+#agLinkTable .gl-name{font-weight:600;min-width:180px;max-width:300px;white-space:normal;overflow-wrap:break-word;line-height:1.35}
+#agLinkTable td{white-space:nowrap}
+#agLinkTable .gl-big{font-family:'Archivo',sans-serif;font-weight:800;font-size:1rem;color:var(--charcoal)}
+.gl-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gl-tools label{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);cursor:pointer}
 .rec-row td{vertical-align:middle}
 .gp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:11px 22px;border-bottom:1px solid var(--border);font-size:.86rem}
 .gp-row:last-child{border-bottom:none}
@@ -1079,6 +1091,16 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
             <div class="panel">
                 <div class="panel-head"><h2>Agents by group</h2><span class="filter-status" id="agGroupNote"></span></div>
                 <div class="panel-body"><ul class="break-list" id="agGroups"><li class="loading-note">Loading…</li></ul></div>
+            </div>
+            <div class="panel" id="agLinkPanel">
+                <div class="panel-head">
+                    <h2>Sign-ups through group links <span class="filter-status" id="agLinkNote"></span></h2>
+                    <div class="gl-tools">
+                        <label><input type="checkbox" id="agLinkZero"> Show groups with none yet</label>
+                        <button class="btn btn-gold" id="agLinkExport" type="button">Export CSV</button>
+                    </div>
+                </div>
+                <div class="panel-body"><div class="table-scroll" id="agLinkTable"><div class="loading-note">Loading…</div></div></div>
             </div>
             <div class="dual-grid">
                 <div class="panel">
@@ -2837,6 +2859,7 @@ function renderAgents() {
         : '';
 
     fxSafe(() => renderRecruiters(rows));
+    fxSafe(renderGroupLinkTable);
     fxSafe(renderGroupPages);
 
     // table
@@ -2868,6 +2891,76 @@ function renderAgents() {
 }
 
 // ---------- group agent drive: recruiters + each group's page ----------
+// ---------- totals per group for agents signed up through the group links ----------
+// All time, every status except "declined". Click a row to list those agents below.
+function groupLinkRows() {
+    const now = Date.now(), map = new Map();
+    const blank = g => ({ group: g, n: 0, pu: 0, res: 0, recs: new Set(), units: new Set(), wards: new Set(), d7: 0, last: 0 });
+    OFFICIAL_GROUPS.filter(g => g !== 'New Registration').forEach(g => map.set(g, blank(g)));
+    allAgents.filter(r => agSource(r) === 'group_page' && agActive(r)).forEach(r => {
+        const g = agGroup(r) || AG_NO_GROUP;
+        if (!map.has(g)) map.set(g, blank(g));
+        const e = map.get(g);
+        e.n++;
+        if (isPUAgent(r)) { e.pu++; if (r.delimitation) e.units.add(r.delimitation); } else e.res++;
+        const k = String(r.recruited_by_phone || '').replace(/\D/g, '').slice(-10) || String(r.recruited_by_name || '').toLowerCase().trim();
+        if (k) e.recs.add(k);
+        if (r.ward) e.wards.add([r.state, r.lga, r.ward].join('|'));
+        const t = new Date(r.created_at).getTime();
+        if (t >= now - 7 * 864e5) e.d7++;
+        if (t > e.last) e.last = t;
+    });
+    return [...map.values()].sort((a, b) => b.n - a.n || b.pu - a.pu || a.group.localeCompare(b.group));
+}
+function renderGroupLinkTable() {
+    const host = $('agLinkTable'); if (!host) return;
+    const all = groupLinkRows();
+    const active = all.filter(e => e.n > 0);
+    const showZero = $('agLinkZero').checked;
+    const list = showZero ? all : active;
+    const tot = all.reduce((s, e) => ({ n: s.n + e.n, pu: s.pu + e.pu, res: s.res + e.res, d7: s.d7 + e.d7 }), { n: 0, pu: 0, res: 0, d7: 0 });
+    const allRecs = new Set(); all.forEach(e => e.recs.forEach(k => allRecs.add(k)));
+    const allUnits = new Set(); all.forEach(e => e.units.forEach(k => allUnits.add(k)));
+    $('agLinkNote').textContent = `${tot.n.toLocaleString()} agent${tot.n === 1 ? '' : 's'} · ${active.length} of ${all.length} groups · ${allRecs.size.toLocaleString()} recruiter${allRecs.size === 1 ? '' : 's'}`;
+    if (!tot.n) {
+        host.innerHTML = '<div class="empty-note">No one has signed up agents through a group link yet. Send each group its link from “Group recruiting pages” below.</div>';
+        return;
+    }
+    const d = t => t ? new Date(t).toLocaleDateString('en-NG', { day: '2-digit', month: 'short' }) : '—';
+    const num = n => n ? n.toLocaleString() : '0';
+    host.innerHTML = `<table><thead><tr><th>#</th><th>Group</th><th class="num">Agents signed up</th><th class="num">Polling unit agents</th><th class="num">Reserves</th><th class="num">Units covered</th><th class="num">Recruiters</th><th class="num">Wards</th><th class="num">Last 7 days</th><th>Last sign-up</th></tr></thead><tbody>
+        <tr class="gl-total"><td></td><td>All groups</td><td class="num">${num(tot.n)}</td><td class="num">${num(tot.pu)}</td><td class="num">${num(tot.res)}</td><td class="num">${num(allUnits.size)}</td><td class="num">${num(allRecs.size)}</td><td class="num"></td><td class="num">${num(tot.d7)}</td><td></td></tr>` +
+        list.map((e, i) => `<tr class="gl-row${e.n ? '' : ' gl-zero'}" data-gl-group="${escapeHtml(e.group)}" title="Show these agents in the table below">
+            <td class="mono">${i + 1}</td>
+            <td><div class="gl-name">${escapeHtml(e.group)}</div></td>
+            <td class="num"><span class="gl-big">${num(e.n)}</span></td>
+            <td class="num">${num(e.pu)}</td>
+            <td class="num">${num(e.res)}</td>
+            <td class="num">${num(e.units.size)}</td>
+            <td class="num">${num(e.recs.size)}</td>
+            <td class="num">${num(e.wards.size)}</td>
+            <td class="num">${num(e.d7)}</td>
+            <td class="mono">${d(e.last)}</td></tr>`).join('') +
+        `</tbody></table>`;
+}
+$('agLinkZero').addEventListener('change', renderGroupLinkTable);
+$('agLinkTable').addEventListener('click', e => {
+    const tr = e.target.closest('[data-gl-group]'); if (!tr) return;
+    const g = tr.dataset.glGroup, sel = $('agGroupFilter');
+    if (g === AG_NO_GROUP) sel.value = '__NONE__';
+    else { if (![...sel.options].some(o => o.value === g)) sel.add(new Option(g, g)); sel.value = g; }
+    $('agSourceFilter').value = 'group_page';
+    renderAgents();
+    $('agTableBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('agLinkExport').addEventListener('click', () => {
+    const rows = groupLinkRows().map(e => ({
+        group: e.group, agents_signed_up: e.n, polling_unit_agents: e.pu, reserves: e.res, units_covered: e.units.size,
+        recruiters: e.recs.size, wards: e.wards.size, last_7_days: e.d7, last_signup: e.last ? new Date(e.last).toISOString() : ''
+    }));
+    downloadCsv('fixnaija-group-link-signups', ['group', 'agents_signed_up', 'polling_unit_agents', 'reserves', 'units_covered', 'recruiters', 'wards', 'last_7_days', 'last_signup'], rows);
+});
+
 function renderRecruiters(rows) {
     const host = $('agRecruiters'); if (!host) return;
     const map = new Map();
