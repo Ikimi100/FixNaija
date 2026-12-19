@@ -33,7 +33,7 @@
     'ERCC - (Evangelical Reformed Church of Christ)', 'CRCN - (Christian Reformed Church of Nigeria)',
     'WESTERN REGION COALITION FOR ADEBAYO', 'NUMAN FEDERATION CARNIVAL TROUPES', 'GREAT NIGERIA MOVEMENT',
     'AbegShift4PAA2027', 'HEKAN (United Church of Christ in Nigeria, UCCN)',
-    'GOOD GOVERNANCE FOR THE PEOPLE SUPPORT GROUP'];
+    'GOOD GOVERNANCE FOR THE PEOPLE SUPPORT GROUP', 'SOLIDARITY GRASSROOT MOVEMENT FOR PAA'];
 
   function slug(v) {
     return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '')

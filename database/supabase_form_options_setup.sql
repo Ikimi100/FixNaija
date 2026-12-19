@@ -102,6 +102,7 @@ values
   ('group_name', 'AbegShift4PAA2027', 'AbegShift4PAA2027', 420),
   ('group_name', 'HEKAN (United Church of Christ in Nigeria, UCCN)', 'HEKAN (United Church of Christ in Nigeria, UCCN)', 430),
   ('group_name', 'GOOD GOVERNANCE FOR THE PEOPLE SUPPORT GROUP', 'GOOD GOVERNANCE FOR THE PEOPLE SUPPORT GROUP', 440),
+  ('group_name', 'SOLIDARITY GRASSROOT MOVEMENT FOR PAA', 'SOLIDARITY GRASSROOT MOVEMENT FOR PAA', 450),
   ('membership_status', 'Volunteer', 'Volunteer', 10),
   ('membership_status', 'Active Member', 'Active Member', 20),
   ('membership_status', 'Financial Contributor', 'Financial Contributor', 30),
