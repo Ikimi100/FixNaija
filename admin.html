@@ -235,6 +235,9 @@ h1, h2, h3, .stat-value, .brand { font-family: 'Archivo', sans-serif; }
 
 /* Registrations table */
 .table-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ag-date-box, .ag-date-to { display: inline-flex; gap: 6px; align-items: center; }
+.ag-date-box[hidden], .ag-date-to[hidden] { display: none; }
+.ag-date-sep { font-size: .85rem; color: var(--muted); }
 .search-input {
     padding: 9px 12px;
     border: 1.5px solid var(--border);
@@ -1131,6 +1134,13 @@ td.mono { font-family: 'Archivo', sans-serif; font-size: 0.8rem; white-space: no
                         <select id="agSourceFilter" aria-label="Filter by how they signed up" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff">
                             <option value="">All sign-ups</option><option value="self">Signed up themselves</option><option value="group_page">Signed up by a recruiter</option>
                         </select>
+                        <select id="agDateFilter" aria-label="Filter by sign-up date" title="Sign-up date (Nigeria time)" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff">
+                            <option value="">All dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="day">On a date…</option><option value="range">Between two dates…</option>
+                        </select>
+                        <span class="ag-date-box" id="agDateBox" hidden>
+                            <input type="date" id="agDateFrom" aria-label="Date" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff">
+                            <span class="ag-date-to" id="agDateToWrap" hidden><span class="ag-date-sep">to</span><input type="date" id="agDateTo" aria-label="To date" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;background:#fff"></span>
+                        </span>
                         <input type="search" class="search-input" id="agSearch" placeholder="Search name, phone, group, recruiter, ward, PU…">
                         <button class="btn btn-cv" id="agCvBtn" title="Printable CVs with passport photos">Agent CVs (PDF)</button>
                         <button class="btn btn-gold" id="agExportBtn">Export CSV</button>
@@ -2511,11 +2521,11 @@ function safeCsv(v) {
     if (/^[=@\t\r]/.test(s) || /^[+\-](?![\d\s()]+$)/.test(s)) s = "'" + s;
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
-function downloadCsv(name, cols, rows) {
+function downloadCsv(name, cols, rows, exactName) {
     const csv = [cols.join(',')].concat(rows.map(r => cols.map(c => safeCsv(r[c])).join(','))).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = exactName ? `${name}.csv` : `${name}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -2759,14 +2769,51 @@ async function loadAgents() {
     renderAgents();
 }
 
+// ---------- sign-up date filter (Nigeria time, UTC+1 all year) ----------
+const agDay = t => new Date(new Date(t).getTime() + 36e5).toISOString().slice(0, 10);       // 'YYYY-MM-DD'
+const agClock = t => new Date(new Date(t).getTime() + 36e5).toISOString().slice(11, 16);    // 'HH:MM'
+const agAddDays = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const agDayText = k => new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+// → [from, to] as 'YYYY-MM-DD' (either may be null = open end), or null for all dates
+function agDateRange() {
+    const v = $('agDateFilter').value, today = agDay(Date.now());
+    if (!v) return null;
+    if (v === 'today') return [today, today];
+    if (v === 'yesterday') { const y = agAddDays(today, -1); return [y, y]; }
+    if (v === '7' || v === '30') return [agAddDays(today, 1 - Number(v)), today];
+    let f = $('agDateFrom').value || null, t = $('agDateTo').value || null;
+    if (v === 'day') return f ? [f, f] : null;
+    if (!f && !t) return null;
+    if (f && t && f > t) [f, t] = [t, f];
+    return [f, t];
+}
+function agDateLabel() {
+    const r = agDateRange(); if (!r) return '';
+    if (r[0] && r[0] === r[1]) return agDayText(r[0]);
+    if (!r[0]) return 'up to ' + agDayText(r[1]);
+    if (!r[1]) return 'since ' + agDayText(r[0]);
+    return agDayText(r[0]) + ' – ' + agDayText(r[1]);
+}
+function agDateUi() {
+    const v = $('agDateFilter').value, pick = v === 'day' || v === 'range';
+    $('agDateBox').hidden = !pick;
+    $('agDateToWrap').hidden = v !== 'range';
+    $('agDateFrom').setAttribute('aria-label', v === 'range' ? 'From date' : 'Date');
+    if (pick && !$('agDateFrom').value) $('agDateFrom').value = agDay(Date.now());
+    const today = agDay(Date.now());
+    $('agDateFrom').max = today; $('agDateTo').max = today;
+}
+
 function filteredAgents() {
     const q = ($('agSearch').value || '').trim().toLowerCase();
+    const dr = agDateRange();
     const st = $('agStatusFilter').value;
     const ph = $('agPhotoFilter').value;
     const gp = $('agGroupFilter').value;
     const src = $('agSourceFilter').value;
     const un = $('agUnitFilter').value;
     return allAgents.filter(r => {
+        if (dr) { const d = agDay(r.created_at); if ((dr[0] && d < dr[0]) || (dr[1] && d > dr[1])) return false; }
         if (src && agSource(r) !== src) return false;
         if (un === 'has' && !r.delimitation) return false;
         if (un && un !== 'has' && agUnitState(r) !== un) return false;
@@ -2864,7 +2911,7 @@ function renderAgents() {
     fxSafe(renderGroupPages);
 
     // table
-    $('agCount').textContent = rows.length === all.length ? `${all.length.toLocaleString()} total` : `${rows.length.toLocaleString()} of ${all.length.toLocaleString()}`;
+    $('agCount').textContent = (rows.length === all.length ? `${all.length.toLocaleString()} total` : `${rows.length.toLocaleString()} of ${all.length.toLocaleString()}`) + (agDateLabel() ? ` · ${agDateLabel()}` : '');
     const body = $('agTableBody');
     if (!rows.length) { body.innerHTML = `<tr><td colspan="10" class="empty-note">${all.length ? 'No agents match.' : 'No agent sign-ups yet.'}</td></tr>`; return; }
     const d = s => new Date(s).toLocaleString('en-NG', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -3098,6 +3145,7 @@ function agentScopeText(rows) {
     const un = $('agUnitFilter');
     if (un.value) bits.push(un.options[un.selectedIndex].text.toLowerCase());
     if (q) bits.push('search “' + q + '”');
+    if (agDateLabel()) bits.push('sign-up date: ' + agDateLabel());
     const withPhoto = rows.filter(r => r.photo_path).length;
     return `${rows.length.toLocaleString()} agent${rows.length === 1 ? '' : 's'} in this view · ${withPhoto.toLocaleString()} with a photo` + (bits.length ? ' · ' + bits.join(' · ') : ' · all agents');
 }
@@ -3137,6 +3185,9 @@ $('agPhotoFilter').addEventListener('change', renderAgents);
 $('agGroupFilter').addEventListener('change', renderAgents);
 $('agSourceFilter').addEventListener('change', renderAgents);
 $('agUnitFilter').addEventListener('change', renderAgents);
+$('agDateFilter').addEventListener('change', () => { agDateUi(); renderAgents(); });
+$('agDateFrom').addEventListener('change', renderAgents);
+$('agDateTo').addEventListener('change', renderAgents);
 $('agUnitNote').addEventListener('click', e => { const b = e.target.closest('[data-unit-filter]'); if (!b) return; $('agUnitFilter').value = b.dataset.unitFilter; renderAgents(); $('agTableBody').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
 // ---------- move an agent to a polling unit ----------
@@ -3202,8 +3253,14 @@ $('agMoveSave').addEventListener('click', async () => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('agMoveModal').hidden) $('agMoveModal').hidden = true; });
 $('agTableBody').addEventListener('change', e => { const s = e.target.closest('.ag-status'); if (s) updateAgentStatus(s); });
-$('agExportBtn').addEventListener('click', () => downloadCsv('fixnaija-pu-agents',
-    ['created_at', 'status', 'full_name', 'phone', 'whatsapp', 'email', 'state', 'lga', 'ward', 'polling_unit', 'delimitation', 'role', 'group_name', 'signup_source', 'recruited_by_name', 'recruited_by_phone', 'registered_here', 'experience', 'has_smartphone', 'photo_path'], filteredAgents()));
+$('agExportBtn').addEventListener('click', () => {
+    const r = agDateRange(), today = agDay(Date.now());
+    const name = !r ? null : (r[0] && r[0] === r[1]) ? `fixnaija-pu-agents-${r[0]}` : `fixnaija-pu-agents-${r[0] || 'start'}-to-${r[1] || today}`;
+    const rows = filteredAgents().map(x => Object.assign({}, x, { date_nigeria: agDay(x.created_at), time_nigeria: agClock(x.created_at) }));
+    if (!rows.length) { alert('No agents in this view to export — change the date or the other filters.'); return; }
+    downloadCsv(name || 'fixnaija-pu-agents',
+    ['date_nigeria', 'time_nigeria', 'created_at', 'status', 'full_name', 'phone', 'whatsapp', 'email', 'state', 'lga', 'ward', 'polling_unit', 'delimitation', 'role', 'group_name', 'signup_source', 'recruited_by_name', 'recruited_by_phone', 'registered_here', 'experience', 'has_smartphone', 'photo_path'], rows, !!name);
+});
 $('refreshLink').addEventListener('click', () => loadAgents());
 
 // =====================================================================
